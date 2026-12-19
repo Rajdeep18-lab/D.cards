@@ -83,7 +83,7 @@ function CurrentAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
     <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 relative z-20 space-y-8 text-left select-none">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-slate-800 pb-6">
         <div>
-          <Link to="/current-accounts" className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1 mb-2 hover:underline">
+          <Link to="/current-accounts" className="text-xs font-bold text-[#006B50] dark:text-[#159B72] flex items-center gap-1 mb-2 hover:underline">
             <ArrowLeft className="w-3.5 h-3.5" /> {isHindi ? '← चालू खातों पर वापस जाएं' : 'Back to Current Accounts'}
           </Link>
           <h1 className="text-3xl font-extrabold text-[#1F2937] dark:text-white tracking-tight">
@@ -124,7 +124,7 @@ function CurrentAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
         </button>
         <button
           onClick={() => navigate('/compare-current')}
-          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#2563EB] text-white shadow-xs cursor-pointer flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl text-xs font-bold bg-[#006B50] text-white shadow-xs cursor-pointer flex items-center gap-1.5"
         >
           <Briefcase className="w-3.5 h-3.5" />
           <span>{t('compare.currentAccountsTab', 'Current Accounts')}</span>
@@ -144,7 +144,7 @@ function CurrentAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
           </p>
           <Link
             to="/current-accounts"
-            className="inline-block px-6 py-2.5 rounded-full bg-[#2563EB] text-white font-bold text-xs shadow-md"
+            className="inline-block px-6 py-2.5 rounded-full bg-[#006B50] text-white font-bold text-xs shadow-md"
           >
             {isHindi ? 'चालू खाते देखें' : 'Browse Current Accounts'}
           </Link>
@@ -225,7 +225,7 @@ function CurrentAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
                   {t('savings.accountType', 'Account Type')}
                 </td>
                 {queue.map(acc => (
-                  <td key={acc.id} className="p-4 text-center font-bold text-[#2563EB] dark:text-[#60A5FA]">
+                  <td key={acc.id} className="p-4 text-center font-bold text-[#006B50] dark:text-[#159B72]">
                     {acc.accountType}
                   </td>
                 ))}
@@ -325,7 +325,7 @@ function CurrentAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
                     <td key={acc.id} className="p-4 text-center font-bold">
                       {card ? (
                         <div className="space-y-1">
-                          <span className="text-xs text-[#2563EB] dark:text-[#60A5FA] block">{card.name || card.card_name || card.cardName}</span>
+                          <span className="text-xs text-[#006B50] dark:text-[#159B72] block">{card.name || card.card_name || card.cardName}</span>
                           <span className="text-[10px] text-slate-400 block font-normal">
                             {isHindi ? 'शुल्क:' : 'Fee:'} {formattedFee}
                           </span>
@@ -350,7 +350,7 @@ function CurrentAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
                   return (
                     <td key={acc.id} className="p-4 text-center text-xs text-slate-500 space-y-1">
                       {srcUrl && String(srcUrl).startsWith('http') ? (
-                        <a href={srcUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA] font-semibold hover:underline">
+                        <a href={srcUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#006B50] dark:text-[#159B72] font-semibold hover:underline">
                           <span>{isHindi ? 'आधिकारिक बैंक लिंक' : 'Official Bank Link'}</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>

@@ -5,66 +5,69 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        heading: ['Poppins', 'sans-serif'],
-        display: ['Poppins', 'sans-serif'],
-        serif: ['Poppins', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        heading: ['Playfair Display', 'Georgia', 'serif'],
+        display: ['Playfair Display', 'Georgia', 'serif'],
+        serif: ['Playfair Display', 'Georgia', 'serif'],
         mono: ['monospace'],
       },
 
       colors: {
-        // ── Global Diwali Festive Palette (Exact User Spec) ──
-        'diwali-ivory':       "#FFF9EE",   // Primary background: Warm Ivory
-        'diwali-cream':       "#F7EEDC",   // Secondary background: Soft Cream
-        'diwali-navy':        "#111827",   // Primary text: Deep Navy
-        'diwali-royal':       "#2455A4",   // Royal Blue
-        'diwali-purple':      "#291747",   // Deep Purple
-        'diwali-gold':        "#D6A64B",   // Premium Gold
-        'diwali-gold-light':  "#F5DFA8",   // Light Gold
-        'diwali-gold-dark':   "#B8860B",   // Dark Amber Gold
-        'diwali-border':      "#E8D6B3",   // Subtle Gold Border
+        // ── Approved Final Palette ──
+        cream:               "#FAF9F4",   // Primary background: Warm Cream (#FAF9F4)
+        'cream-light':       "#FFFFFF",   // Pure White (#FFFFFF)
+        ivory:               "#FAF9F4",   // Warm Cream Surface
+        'sage-light':        "#EEF4EE",   // Soft Sage Light Surface
+        sage:                "#DCE9E1",   // Soft Sage Border (#DCE9E1)
+        forest:              "#064E3B",   // Forest Green (#064E3B)
+        'forest-dark':       "#123C30",   // Deep Forest Green Headings (#123C30)
+        'forest-soft':       "#45534D",   // Body Text Dark Grey (#45534D)
+        'emerald-rich':      "#006B50",   // Primary: Deep Emerald Green (#006B50)
+        'emerald-hover':     "#064E3B",   // Secondary: Forest Green (#064E3B)
+        'emerald-accent':    "#159B72",   // Accent: Fresh Green (#159B72)
+        'border-subtle':     "#DCE9E1",   // Borders: Soft Sage (#DCE9E1)
+        'border-warm':       "#DCE9E1",   // Soft Sage Border
 
-        // ── Unified Fintech & Festive Aliases ──────────────────
-        primary:      "#2455A4",   // Royal Blue (#2455A4)
-        secondary:    "#D6A64B",   // Premium Gold
-        accent:       "#D6A64B",   // Premium Gold
-        darkNavy:     "#111827",   // Deep Navy
-        lightBg:      "#FFF9EE",   // Warm Ivory Background
-        cardBg:       "#FFFFFF",   // Cards Background
-        borderLine:   "#E8D6B3",   // Subtle Gold Border
-        textDark:     "#111827",   // Deep Navy Primary Text
-        textSoft:     "#4B5563",   // Muted Text
-        hoverBlue:    "#1B4080",   // Darker Royal Blue for Hover
+        // ── Unified Aliases ──
+        primary:      "#006B50",   // Deep Emerald Green (#006B50)
+        secondary:    "#064E3B",   // Forest Green (#064E3B)
+        accent:       "#159B72",   // Fresh Green Accent (#159B72)
+        darkNavy:     "#123C30",   // Deep Forest Green
+        lightBg:      "#FAF9F4",   // Warm Cream (#FAF9F4)
+        cardBg:       "#FFFFFF",   // Pure White Cards (#FFFFFF)
+        borderLine:   "#DCE9E1",   // Soft Sage (#DCE9E1)
+        textDark:     "#123C30",   // Deep Forest Green Headings (#123C30)
+        textSoft:     "#45534D",   // Dark Grey Body Text (#45534D)
+        hoverBlue:    "#064E3B",   // Button Hover
+        cta:          "#006B50",   // Deep Emerald CTA
+        ctaHover:     "#064E3B",   // Forest Green Hover
+        highlight:    "#EEF4EE",   // Soft Sage Highlight
+        neutralBg:    "#FAF9F4",   // Warm Cream
+        roseGold:     "#DCE9E1",
 
-        // Helper aliases
-        cta:          "#2455A4",
-        ctaHover:     "#1B4080",
-        highlight:    "#F5DFA8",
-        neutralBg:    "#FFF9EE",
-        roseGold:     "#D6A64B",
-
-        // Dark Mode Slate & Midnight Navy
-        darkBg:       "#0B132B",
-        darkCard:     "#1E293B",
-        darkHighlight:"#291747",
+        // Dark Mode
+        darkBg:       "#0C1813",
+        darkCard:     "#13241C",
+        darkHighlight:"#1A2E24",
       },
 
       boxShadow: {
-        soft:      "0 4px 20px rgba(37, 99, 235, 0.06)",
-        card:      "0 4px 24px rgba(37, 99, 235, 0.05)",
-        cardHover: "0 20px 40px rgba(37, 99, 235, 0.12)",
-        indigo:    "0 8px 32px rgba(37, 99, 235, 0.15)",
-        glow:      "0 0 24px rgba(37, 99, 235, 0.25), 0 0 48px rgba(96, 165, 250, 0.15)",
-        blueGlow:  "0 10px 30px rgba(37, 99, 235, 0.3)",
+        soft:         "0 4px 20px -2px rgba(6, 78, 59, 0.05)",
+        card:         "0 4px 24px -2px rgba(6, 78, 59, 0.06)",
+        cardHover:    "0 20px 40px -4px rgba(6, 78, 59, 0.12)",
+        indigo:       "0 8px 32px rgba(0, 107, 80, 0.15)",
+        glow:         "0 0 24px rgba(21, 155, 114, 0.25), 0 0 48px rgba(0, 107, 80, 0.15)",
+        blueGlow:     "0 10px 30px rgba(0, 107, 80, 0.25)",
+        emeraldGlow:  "0 10px 30px rgba(0, 107, 80, 0.3)",
       },
 
       backgroundImage: {
-        'card-gradient': 'linear-gradient(135deg, #2563EB, #3B82F6)',
-        'page-gradient': 'linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 100%)',
-        'blue-gradient': 'linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #60A5FA 100%)',
-        'navy-gradient': 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
-        'plum-rose':     'linear-gradient(135deg, #2563EB, #60A5FA)',
-        'blush-fade':    'linear-gradient(135deg, #EFF6FF, #F8FAFC)',
+        'card-gradient': 'linear-gradient(135deg, #006B50, #064E3B)',
+        'page-gradient': 'linear-gradient(180deg, #FAF9F4 0%, #FFFFFF 100%)',
+        'blue-gradient': 'linear-gradient(135deg, #006B50 0%, #064E3B 50%, #159B72 100%)',
+        'navy-gradient': 'linear-gradient(135deg, #123C30 0%, #064E3B 100%)',
+        'plum-rose':     'linear-gradient(135deg, #006B50, #159B72)',
+        'blush-fade':    'linear-gradient(135deg, #FAF9F4, #FFFFFF)',
       },
 
       keyframes: {
@@ -85,8 +88,8 @@ export default {
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         'pulse-glow': {
-          '0%, 100%': { boxShadow: '0 0 10px rgba(37, 99, 235, 0.2)' },
-          '50%':       { boxShadow: '0 0 28px rgba(37, 99, 235, 0.5), 0 0 50px rgba(96, 165, 250, 0.2)' },
+          '0%, 100%': { boxShadow: '0 0 10px rgba(0, 107, 80, 0.2)' },
+          '50%':       { boxShadow: '0 0 28px rgba(0, 107, 80, 0.4), 0 0 50px rgba(21, 155, 114, 0.2)' },
         },
         shimmer: {
           '0%':   { backgroundPosition: '-1000px 0' },

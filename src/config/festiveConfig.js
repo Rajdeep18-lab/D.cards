@@ -6,15 +6,15 @@
  */
 
 export const FESTIVE_CONFIG = {
-  // Master switch for all festive themes (Diwali & Dhanteras)
-  isFestiveEnabled: true,
+  // Legacy master switch (replaced by centralized FestivalThemeContext & festivalCalendar.js)
+  isFestiveEnabled: false,
 
-  // Granular feature toggles
-  dhanterasHeroCampaignEnabled: true,
+  // Granular feature toggles (all disabled to preserve original clean D.CARD design)
+  dhanterasHeroCampaignEnabled: false,
   auditCycleSectionEnabled: true,
-  diwaliCampaignBannersEnabled: true,
-  festiveAnimationsEnabled: true, // Floating diyas, golden particles, fireworks
-  navbarFestiveBadgeEnabled: true,
+  diwaliCampaignBannersEnabled: false,
+  festiveAnimationsEnabled: false,
+  navbarFestiveBadgeEnabled: false,
 
   // 15-Day Internal Information Audit Cycle Configuration
   auditCycle: {
@@ -99,8 +99,8 @@ export const FESTIVE_CONFIG = {
       ctaLabel: "Explore Product Matrix",
       ctaLabelHi: "उत्पाद मैट्रिक्स देखें",
       ctaPath: "/compare",
-      accentColor: "from-blue-500/20 via-indigo-500/10 to-transparent",
-      borderColor: "border-blue-500/30"
+      accentColor: "from-[#006B50]/20 via-[#159B72]/10 to-transparent",
+      borderColor: "border-[#159B72]/30"
     }
   ],
 
@@ -109,6 +109,18 @@ export const FESTIVE_CONFIG = {
     badgeText: "Diwali & Dhanteras Special",
     badgeTextHi: "दिवाली व धनतेरस विशेष",
     targetId: "dhanteras-hero"
+  },
+
+  // Automatic Festive Welcome Popups (IST Asia/Kolkata)
+  festiveWelcomePopups: {
+    enabled: true,
+    dhanterasDate: "2026-11-06",
+    diwaliDate: "2026-11-08",
+    timeZone: "Asia/Kolkata",
+    storageKeys: {
+      dhanteras: "dcard_festive_seen_dhanteras_2026",
+      diwali: "dcard_festive_seen_diwali_2026"
+    }
   }
 };
 

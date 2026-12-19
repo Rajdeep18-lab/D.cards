@@ -1,7 +1,17 @@
 import React, { useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Scale, ArrowRight, X } from 'lucide-react';
 import { getAssociatedDebitCard } from '../data/mockSavingsAccounts';
 
+/**
+ * SavingsAccountComparisonDock
+ * Redesigned for D.CARD Editorial Luxury:
+ * - Warm Cream & Soft Ivory background (#FAF9F4 / #F5F3EC)
+ * - Deep Forest Green typography (#123C30)
+ * - Rich Emerald Green accents and CTA (#006B50)
+ * - Subtle Sage borders (#DCE9E1)
+ * - Compact, sleek layout with ZERO awkward whitespace
+ */
 function SavingsAccountComparisonDock({ compareQueue = [], onRemove, onCompareNow, onClear, onHeightChange }) {
   const dockRef = useRef(null);
 
@@ -45,61 +55,141 @@ function SavingsAccountComparisonDock({ compareQueue = [], onRemove, onCompareNo
     <AnimatePresence>
       <motion.div
         ref={dockRef}
-        initial={{ y: 100, opacity: 0, scale: 0.95 }}
+        initial={{ y: 80, opacity: 0, scale: 0.96 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
-        exit={{ y: 100, opacity: 0, scale: 0.95 }}
-        transition={{ type: 'spring', damping: 20, stiffness: 220 }}
-        style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}
-        className="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-3xl select-none box-border"
+        exit={{ y: 80, opacity: 0, scale: 0.96 }}
+        transition={{ type: 'spring', damping: 24, stiffness: 260 }}
+        style={{
+          bottom: 'max(0.75rem, env(safe-area-inset-bottom, 0.75rem))',
+          maxWidth: 'min(58rem, calc(100vw - 1rem))',
+        }}
+        className="fixed inset-x-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-[100] w-auto select-none box-border pointer-events-auto"
       >
-        <div 
-          className="rounded-[2rem] p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border bg-white/95 dark:bg-black/95 backdrop-blur-2xl border-slate-200 dark:border-secondary/15 shadow-[0_20px_50px_rgba(11,61,145,0.25)] text-slate-800 dark:text-slate-100 box-border w-full"
-        >
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 w-full sm:w-auto">
-            {/* Count Chip */}
-            <div className="px-3 py-1 rounded-full text-xs font-black text-white bg-gradient-to-r from-[#0B3D91] to-[#2563EB] shadow-sm flex-shrink-0">
-              🏦 {compareQueue.length} / 3 SAVINGS ACCOUNTS
+        <div className="relative rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 border border-[#DCE9E1] bg-[#FAF9F4]/98 backdrop-blur-xl shadow-[0_16px_40px_rgba(20,41,31,0.12)] text-[#123C30] box-border w-full overflow-hidden">
+          
+          {/* DESKTOP ROW */}
+          <div className="hidden md:flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="px-3 py-1.5 rounded-full text-xs font-bold text-white bg-[#006B50] shadow-sm flex items-center gap-1.5 flex-shrink-0">
+                <Scale className="w-3.5 h-3.5 text-emerald-200" />
+                <span>🏦 {compareQueue.length} / 3 SAVINGS ACCOUNTS</span>
+              </div>
             </div>
 
             {/* Account Chips */}
-            <div className="flex flex-wrap gap-2 justify-center sm:justify-start max-w-full">
+            <div className="flex items-center gap-2 overflow-x-auto max-w-[400px] custom-scrollbar py-0.5 px-1">
               {compareQueue.map((acc, i) => (
-                <div key={acc.id || i} className="relative group max-w-[130px] sm:max-w-[190px]">
-                  <div className="rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 bg-[#2563EB]/10 border border-[#2563EB]/20 text-[#2563EB] dark:text-[#60A5FA] shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] flex-shrink-0" />
+                <div key={acc.id || i} className="relative group flex-shrink-0">
+                  <div className="rounded-xl px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 bg-[#F5F3EC] border border-[#DCE9E1] text-[#123C30] shadow-xs max-w-[180px] hover:border-[#006B50]/50 transition-colors">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#006B50] flex-shrink-0" />
                     <span className="truncate">{acc.accountName || "Savings Account"}</span>
                   </div>
                   <button
                     onClick={() => onRemove && onRemove(acc.id)}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-xs text-white opacity-0 group-hover:opacity-100 transition-opacity shadow-md cursor-pointer bg-gradient-to-r from-[#2563EB] to-[#3B82F6] border border-white/10"
+                    className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full flex items-center justify-center text-[10px] text-white bg-[#123C30] hover:bg-[#800020] border border-white shadow-xs cursor-pointer transition-transform hover:scale-110 active:scale-95"
                     title="Remove account"
+                    aria-label="Remove account"
                   >
-                    ×
+                    <X className="w-2.5 h-2.5" />
                   </button>
                 </div>
               ))}
             </div>
+
+            {/* Actions */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={onClear}
+                className="text-xs font-bold text-[#45534D] hover:text-[#123C30] transition-colors cursor-pointer uppercase tracking-wider px-2 py-1.5"
+              >
+                Clear
+              </button>
+
+              <button
+                type="button"
+                onClick={onCompareNow}
+                disabled={compareQueue.length < 2}
+                className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                  compareQueue.length >= 2
+                    ? 'bg-[#006B50] hover:bg-[#064E3B] text-white shadow-emerald-950/20 hover:shadow-md'
+                    : 'bg-[#EEF4EE] text-[#45534D]/50 cursor-not-allowed border border-[#DCE9E1]'
+                }`}
+              >
+                <span>Compare Accounts</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={onClear}
+                aria-label="Close comparison panel"
+                className="w-7 h-7 rounded-full bg-[#EEF4EE] hover:bg-[#DCE9E1] text-[#45534D] hover:text-[#123C30] flex items-center justify-center transition-all cursor-pointer flex-shrink-0 border border-[#DCE9E1] active:scale-90 ml-1"
+                title="Close panel"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-slate-100 dark:border-secondary/10 pt-2.5 sm:pt-0">
-            <button
-              onClick={onClear}
-              className="text-xs font-black text-slate-400 dark:text-slate-500 hover:text-rose-500 transition-colors cursor-pointer uppercase tracking-wider px-2 py-1"
-            >
-              Clear
-            </button>
-            <button
-              onClick={onCompareNow}
-              disabled={compareQueue.length < 2}
-              className={`px-5 py-2.5 rounded-xl text-xs font-black text-white transition-all shadow cursor-pointer ${
-                compareQueue.length >= 2
-                  ? 'bg-gradient-to-r from-[#0B3D91] via-[#2563EB] to-[#3B82F6] hover:shadow-lg'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed shadow-none'
-              }`}
-            >
-              Compare Accounts
-            </button>
+          {/* MOBILE MULTI-TIER */}
+          <div className="flex md:hidden flex-col gap-2">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="px-2.5 py-1 rounded-full text-[11px] font-bold text-white bg-[#006B50] shadow-sm flex items-center gap-1">
+                <Scale className="w-3 h-3 text-emerald-200" />
+                <span>🏦 {compareQueue.length}/3 Savings</span>
+              </div>
+
+              <button
+                onClick={onClear}
+                aria-label="Close panel"
+                className="w-6 h-6 rounded-full bg-[#EEF4EE] hover:bg-[#DCE9E1] text-[#45534D] flex items-center justify-center transition-all cursor-pointer flex-shrink-0 border border-[#DCE9E1]"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto py-1 custom-scrollbar">
+              {compareQueue.map((acc, i) => (
+                <div key={acc.id || i} className="relative group flex-shrink-0">
+                  <div className="rounded-lg px-2 py-1 text-[11px] font-medium flex items-center gap-1 bg-[#F5F3EC] border border-[#DCE9E1] text-[#123C30] max-w-[130px]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#006B50] flex-shrink-0" />
+                    <span className="truncate">{acc.accountName || "Account"}</span>
+                  </div>
+                  <button
+                    onClick={() => onRemove && onRemove(acc.id)}
+                    className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] text-white bg-[#123C30] border border-white"
+                  >
+                    <X className="w-2 h-2" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#DCE9E1]">
+              <button
+                type="button"
+                onClick={onClear}
+                className="text-[11px] font-bold text-[#45534D] uppercase px-1 py-1"
+              >
+                Clear
+              </button>
+
+              <button
+                type="button"
+                onClick={onCompareNow}
+                disabled={compareQueue.length < 2}
+                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 ${
+                  compareQueue.length >= 2
+                    ? 'bg-[#006B50] text-white'
+                    : 'bg-[#EEF4EE] text-[#45534D]/50 cursor-not-allowed border border-[#DCE9E1]'
+                }`}
+              >
+                <span>Compare</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
+
         </div>
       </motion.div>
     </AnimatePresence>
