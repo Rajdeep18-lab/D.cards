@@ -33,7 +33,7 @@ import {
   Award,
 } from 'lucide-react';
 
-import { allDebitCards } from '../data/mockData';
+import { allDebitCards, jsonDebitCards } from '../data/mockData';
 import { savingsAccounts } from '../data/mockSavingsAccounts';
 import { accountDebitCardMappings } from '../data/accountCardMappings/index.js';
 import { useWishlist } from '../context/WishlistContext';
@@ -92,14 +92,18 @@ function getBankAccent(bankName) {
   return { color: '#006B50', light: 'rgba(37,99,235,0.10)', glow: 'rgba(37,99,235,0.20)' };
 }
 
-/** Resolve a card from allDebitCards by numeric id OR string card_id / slug. */
+/** Resolve a card from allDebitCards first, then fall back to jsonDebitCards by numeric id OR string card_id / slug. */
 function resolveCard(paramId) {
   if (!paramId) return null;
   const str = String(paramId);
   const byNumeric = allDebitCards.find(c => String(c.id) === str);
   if (byNumeric) return byNumeric;
   const bySlug = allDebitCards.find(c => String(c.card_id) === str);
-  return bySlug || null;
+  if (bySlug) return bySlug;
+  const byJsonId = jsonDebitCards.find(c => String(c.id) === str);
+  if (byJsonId) return byJsonId;
+  const byJsonSlug = jsonDebitCards.find(c => String(c.card_id) === str);
+  return byJsonSlug || null;
 }
 
 /**
@@ -474,7 +478,7 @@ export default function DebitCardDetailPage({ toggleCompareQueue, compareQueue }
   }, [bankName, cardName]);
 
   /* ─── Loading state ─────────────────────────────────────────────────────────── */
-  if (!mounted) return <DetailPageSkeleton />;
+  if (!mounted || (redirectTarget && !card)) return <DetailPageSkeleton />;
 
   /* ─── Not found ──────────────────────────────────────────────────────────────── */
   if (!card) {
