@@ -30,6 +30,7 @@ import BankLogo from '../components/BankLogo';
 import { safeArray, safeString } from '../utils/safeUtils';
 import { useSEO } from '../hooks/useSEO';
 import { useLanguage } from '../context/LanguageContext';
+import ReportDataModal from '../components/ReportDataModal';
 import { 
   formatInterestRate, 
   formatMinimumBalance, 
@@ -39,7 +40,7 @@ import {
   formatSourceAndVerification 
 } from '../utils/bankingDataFormatter';
 
-function CurrentAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompared }) {
+function CurrentAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompared: isComparedProp, compareQueue = null }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isWishlisted, toggleWishlist } = useWishlist();
@@ -50,10 +51,19 @@ function CurrentAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompar
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+
+  const isCompared = Array.isArray(compareQueue) && account
+    ? compareQueue.some(a => String(a.id || a.product_id) === String(account.id || account.product_id))
+    : Boolean(isComparedProp);
 
   const bankName = account?.bankName || account?.bank_name || account?.bank || (isHindi ? "बैंक" : "Bank");
   const accountName = account?.accountName || account?.variant_name || (isHindi ? "चालू खाता" : "Current Account");
   const minimumBalance = account?.minimumBalance || account?.minimum_balance || "";
+
+  const cleanMinBalSeo = minimumBalance && !String(minimumBalance).toLowerCase().includes('not available')
+    ? (String(minimumBalance).includes('₹') || isNaN(Number(minimumBalance)) ? String(minimumBalance) : `₹${minimumBalance}`)
+    : '';
 
   const seoTitle = account
     ? `${bankName} ${accountName} ${isHindi ? 'चालू खाता' : 'Current Account'} | D.Card`
@@ -62,7 +72,7 @@ function CurrentAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompar
       : (isHindi ? "चालू खाता विवरण | D.Card" : "Current Account Details | D.Card");
 
   const seoDescription = account
-    ? `Explore ${bankName} ${accountName} Current Account. Features: ${minimumBalance ? `minimum balance requirement ₹${minimumBalance}, ` : ''}cash deposit limits, and business banking perks on D.Card.`
+    ? `Explore ${bankName} ${accountName} Current Account. Features: ${cleanMinBalSeo ? `minimum balance requirement ${cleanMinBalSeo}, ` : ''}cash deposit limits, and business banking perks on D.Card.`
     : "Explore features, limits, and minimum balance requirements for commercial and business current accounts on D.Card.";
 
   const seoSchema = account
@@ -664,7 +674,26 @@ function CurrentAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompar
             </span>
           </div>
         </div>
+        <div className="pt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setIsReportOpen(true)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+          >
+            <AlertCircle className="w-3.5 h-3.5" />
+            {isHindi ? 'गलत जानकारी रिपोर्ट करें' : 'Report incorrect data'}
+          </button>
+        </div>
       </div>
+
+      <ReportDataModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        entityType="current_account"
+        entityId={String(account.product_id || account.id || id || '')}
+        entityName={`${bankName} ${accountName}`}
+        pageUrl={`/current-accounts/${id}`}
+      />
     </main>
   );
 }

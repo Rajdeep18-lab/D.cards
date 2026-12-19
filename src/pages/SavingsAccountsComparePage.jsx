@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Scale, ArrowLeft, Building2, CreditCard, Briefcase } from 'lucide-react';
-import { getAssociatedDebitCard, getAssociatedDebitCards } from '../data/mockSavingsAccounts';
+import { Scale, ArrowLeft, Building2, CreditCard, Briefcase, Plus, ExternalLink } from 'lucide-react';
+import { savingsAccounts as allSavingsAccounts, getAssociatedDebitCard, getAssociatedDebitCards } from '../data/mockSavingsAccounts';
 import BankLogo from '../components/BankLogo';
 import { useSEO } from '../hooks/useSEO';
-import { formatInterestRate, formatMinimumBalance, formatNonMaintenanceCharge } from '../utils/bankingDataFormatter';
+import { formatInterestRate, formatMinimumBalance, formatNonMaintenanceCharge, formatDisplayDate } from '../utils/bankingDataFormatter';
 
 import { useLanguage } from '../context/LanguageContext';
 
@@ -49,9 +49,26 @@ function SavingsAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
 
   const navigate = useNavigate();
 
+  const availableToAdd = useMemo(() => {
+    const selectedIds = new Set(compareQueue.map(a => String(a.id || a.product_id)));
+    return (allSavingsAccounts || []).filter(a => !selectedIds.has(String(a.id || a.product_id)));
+  }, [compareQueue]);
+
+  const handleAddAccountById = (selectedId) => {
+    if (!selectedId || !setCompareQueue) return;
+    const found = (allSavingsAccounts || []).find(a => String(a.id || a.product_id) === String(selectedId));
+    if (!found) return;
+    setCompareQueue(prev => {
+      if (prev.length >= 3 || prev.some(a => String(a.id || a.product_id) === String(found.id || found.product_id))) {
+        return prev;
+      }
+      return [...prev, found];
+    });
+  };
+
   return (
     <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 relative z-20 space-y-8 text-left select-none">
-      <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-slate-800 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-slate-800 pb-6">
         <div>
           <Link to="/savings-accounts" className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1 mb-2 hover:underline">
             <ArrowLeft className="w-3.5 h-3.5" /> {isHindi ? '← बचत खातों पर वापस जाएं' : 'Back to Savings Accounts'}
@@ -116,9 +133,49 @@ function SavingsAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
           >
             {t('compare.browseAccountsBtn', 'Browse Savings Accounts')}
           </Link>
+          {setCompareQueue && availableToAdd.length > 0 && (
+            <div className="max-w-sm mx-auto pt-4">
+              <select
+                defaultValue=""
+                onChange={(e) => { handleAddAccountById(e.target.value); e.target.value = ''; }}
+                className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#2563EB] cursor-pointer"
+              >
+                <option value="" disabled>{isHindi ? '+ सीधे तुलना के लिए बचत खाता चुनें...' : '+ Quick-add a savings account to compare...'}</option>
+                {availableToAdd.map(acc => (
+                  <option key={acc.id || acc.product_id} value={acc.id || acc.product_id}>
+                    {acc.bank} — {acc.accountName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       ) : (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-800 shadow-soft overflow-x-auto">
+        <div className="space-y-4">
+          {setCompareQueue && compareQueue.length < 3 && availableToAdd.length > 0 && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <Plus className="w-3.5 h-3.5 text-[#2563EB]" />
+                {isHindi ? `एक और बचत खाता जोड़ें (${compareQueue.length}/3)` : `Add another savings account (${compareQueue.length}/3)`}
+              </span>
+              <select
+                defaultValue=""
+                onChange={(e) => { handleAddAccountById(e.target.value); e.target.value = ''; }}
+                className="sm:w-80 px-3 py-2 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#2563EB] cursor-pointer"
+              >
+                <option value="" disabled>{isHindi ? 'खाता चुनें...' : 'Select account to add...'}</option>
+                {availableToAdd.map(acc => (
+                  <option key={acc.id || acc.product_id} value={acc.id || acc.product_id}>
+                    {acc.bank} — {acc.accountName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-800 shadow-soft overflow-x-auto touch-scroll">
+          <p className="sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isHindi ? '← अन्य खातों की तुलना देखने के लिए दाईं ओर स्क्रॉल करें →' : '← Swipe horizontally to compare all accounts →'}
+          </p>
           <table className="w-full border-collapse text-left min-w-[700px]">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800">
@@ -289,8 +346,38 @@ function SavingsAccountsComparePage({ compareQueue = [], setCompareQueue, onSele
                   );
                 })}
               </tr>
+              <tr>
+                <td className="p-4 font-bold text-slate-700 dark:text-slate-300">
+                  {isHindi ? 'स्रोत एवं सत्यापन तिथि' : 'Official Source & Verified Date'}
+                </td>
+                {compareQueue.map(acc => {
+                  const srcUrl = acc.officialSourceUrl || acc.officialSource || acc.official_source_url || acc.source_url;
+                  const verifiedDate = formatDisplayDate(acc.lastVerified || acc.as_of_date || acc.verified_on || acc.data_verified_on);
+                  return (
+                    <td key={acc.id} className="p-4 text-center text-xs space-y-1">
+                      {srcUrl && String(srcUrl).startsWith('http') ? (
+                        <a
+                          href={srcUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA] font-semibold hover:underline"
+                        >
+                          <span>{isHindi ? 'आधिकारिक स्रोत' : 'Official Source'}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <span className="text-slate-400">{isHindi ? 'स्रोत उपलब्ध नहीं' : 'Source not specified'}</span>
+                      )}
+                      <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
+                        {verifiedDate ? `${isHindi ? 'सत्यापित:' : 'Verified:'} ${verifiedDate}` : (isHindi ? 'सत्यापन तिथि उपलब्ध नहीं' : 'Verification date unavailable')}
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
             </tbody>
           </table>
+        </div>
         </div>
       )}
     </main>

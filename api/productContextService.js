@@ -1,6 +1,7 @@
 import { savingsAccounts, getAssociatedDebitCards } from '../src/data/savingsAccounts/index.js';
 import { currentAccounts, getAssociatedDebitCardsForCurrentAccount } from '../src/data/currentAccounts/index.js';
-import { allMasterDebitCards } from '../src/data/debitCardsData.js';
+import { allMasterDebitCards, isLegacyAliasCard } from '../src/data/debitCardsData.js';
+const activeMasterDebitCards = (allMasterDebitCards || []).filter(c => !isLegacyAliasCard(c));
 import { bankCards } from '../src/data/mockData.js';
 
 /**
@@ -20,12 +21,24 @@ const BANK_LOOKUP = [
   { keys: ['union bank', 'union bank of india'], canonical: 'Union Bank of India' },
   { keys: ['indian bank'], canonical: 'Indian Bank' },
   { keys: ['bank of india', 'boi'], canonical: 'Bank of India' },
+  { keys: ['indian overseas bank', 'indian overseas', 'iob'], canonical: 'Indian Overseas Bank' },
+  { keys: ['uco bank', 'uco'], canonical: 'UCO Bank' },
+  { keys: ['central bank of india', 'central bank'], canonical: 'Central Bank of India' },
+  { keys: ['punjab & sind bank', 'punjab and sind', 'psb'], canonical: 'Punjab & Sind Bank' },
+  { keys: ['idbi bank', 'idbi'], canonical: 'IDBI Bank' },
+  { keys: ['karnataka bank'], canonical: 'Karnataka Bank' },
+  { keys: ['dcb bank', 'dcb'], canonical: 'DCB Bank' },
+  { keys: ['south indian bank', 'south indian', 'sib'], canonical: 'South Indian Bank' },
+  { keys: ['city union bank', 'city union', 'cub'], canonical: 'City Union Bank' },
   { keys: ['federal', 'federal bank'], canonical: 'Federal Bank' },
   { keys: ['rbl', 'rbl bank'], canonical: 'RBL Bank' },
   { keys: ['yes bank'], canonical: 'Yes Bank' },
   { keys: ['au small', 'au bank', 'au small finance'], canonical: 'AU Small Finance Bank' },
   { keys: ['equitas', 'equitas small finance'], canonical: 'Equitas Small Finance Bank' },
   { keys: ['ujjivan', 'ujjivan small finance'], canonical: 'Ujjivan Small Finance Bank' },
+  { keys: ['jana small', 'jana sfb', 'jana small finance'], canonical: 'Jana Small Finance Bank' },
+  { keys: ['esaf', 'esaf small finance'], canonical: 'ESAF Small Finance Bank' },
+  { keys: ['suryoday', 'suryoday small finance'], canonical: 'Suryoday Small Finance Bank' },
   { keys: ['fi money', 'fi'], canonical: 'Fi Money' },
   { keys: ['jupiter'], canonical: 'Jupiter' },
   { keys: ['niyo'], canonical: 'Niyo' },
@@ -78,7 +91,7 @@ export function getRelevantProductsForAI(query = '', conversationState = {}) {
   const wantsLounge = lower.includes('lounge') || lower.includes('airport') || lower.includes('लाउंज');
   const wantsZeroFeeCard = lower.includes('zero fee') || lower.includes('free card') || lower.includes('no annual fee') || lower.includes('मुफ्त') || lower.includes('फ्री');
   const wantsHighLimits = lower.includes('atm limit') || lower.includes('withdrawal limit') || lower.includes('high limit') || lower.includes('pos limit') || lower.includes('withdrawal') || lower.includes('withdraw') || lower.includes('daily limit') || lower.includes('cash limit') || lower.includes('सीमा');
-  const wantsCurrentAccount = lower.includes('current account') || lower.includes('current accounts') || lower.includes('business account') || lower.includes('overdraft') || lower.includes('cheque') || lower.includes('चालू खाता') || lower.includes('व्यापार');
+  const wantsCurrentAccount = lower.includes('current account') || lower.includes('current accounts') || lower.includes('business account') || lower.includes('overdraft') || lower.includes('cheque') || lower.includes('cash deposit') || lower.includes('चालू खात') || lower.includes('नकद जमा') || lower.includes('व्यापार');
   const wantsDebitCard = lower.includes('debit card') || lower.includes('debit cards') || lower.includes('card') || lower.includes('visa') || lower.includes('rupay') || lower.includes('mastercard') || wantsLounge || wantsZeroFeeCard || lower.includes('डेबिट कार्ड') || lower.includes('कार्ड');
   const isComparison = lower.includes('compare') || lower.includes('vs') || lower.includes('versus') || lower.includes('difference between') || lower.includes('तुलना') || lower.includes('बनाम');
 
@@ -246,7 +259,7 @@ export function getRelevantProductsForAI(query = '', conversationState = {}) {
     if (targetBanks.length > 1) {
       const perBankLimit = Math.max(1, Math.floor(4 / targetBanks.length));
       for (const bank of targetBanks) {
-        const bankCards = (allMasterDebitCards || [])
+        const bankCards = activeMasterDebitCards
           .filter(c => String(c.bank || '').toLowerCase().includes(bank.toLowerCase()) || bank.toLowerCase().includes(String(c.bank || '').toLowerCase()))
           .map(card => {
             let score = 25;
@@ -261,7 +274,7 @@ export function getRelevantProductsForAI(query = '', conversationState = {}) {
         matchingDebitCards.push(...bankCards);
       }
     } else {
-      matchingDebitCards = (allMasterDebitCards || []).map(card => {
+      matchingDebitCards = activeMasterDebitCards.map(card => {
         let score = 0;
         const cardNameLower = String(card.cardName || '').toLowerCase();
         const bankLower = String(card.bank || '').toLowerCase();
@@ -316,7 +329,7 @@ export function getRelevantProductsForAI(query = '', conversationState = {}) {
 
       // Fallback for target banks if no direct card matches
       if (matchingDebitCards.length === 0 && (wantsDebitCard || targetBanks.length > 0)) {
-        matchingDebitCards = (allMasterDebitCards || []).filter(c => {
+        matchingDebitCards = activeMasterDebitCards.filter(c => {
           if (targetBanks.length > 0) {
             return targetBanks.some(b => String(c.bank).toLowerCase().includes(b.toLowerCase()));
           }
@@ -361,27 +374,42 @@ export function buildPromptContext(productsData) {
 
   const sections = [];
 
+  const formatFeeValue = (val) => {
+    if (val === undefined || val === null || String(val).trim() === '') return 'Not specified in available D.CARD data';
+    if (val === 0 || String(val).toLowerCase().trim() === 'free') return 'Free (₹0)';
+    return typeof val === 'number' ? `₹${val}` : String(val).trim();
+  };
+
   // 1. Savings Accounts with strictly verified associated debit cards
   if (savings.length > 0) {
     const savingsLines = savings.map(s => {
       const associated = getAssociatedDebitCards(s);
       const cardStr = associated.length > 0
-        ? associated.map(c => `[Card: "${c.cardName}" (${c.network || 'RuPay/Visa'}) | Annual Fee: ${c.annualFee !== undefined ? (c.annualFee === 0 ? 'Free' : `₹${c.annualFee}`) : 'Not specified'} | ATM: ₹${(c.limits?.atmLimit || c.atmLimit || 50000).toLocaleString('en-IN')}/day | Lounge: ${c.loungeAccess || 'No'}]`).join(', ')
+        ? associated.map(c => {
+            const atmVal = c.atm_limit || c.cashWithdrawalLimit || (typeof c.limits?.atmLimit === 'number' ? `₹${c.limits.atmLimit.toLocaleString('en-IN')}/day` : (c.atmLimit ? `₹${c.atmLimit}/day` : 'Not specified in available D.CARD data'));
+            const loungeVal = c.lounge_access || c.loungeAccess || 'Not specified in available D.CARD data';
+            return `[Card: "${c.cardName}" (${c.network || 'Not specified'}) | Annual Fee: ${formatFeeValue(c.annual_fee ?? c.annualFee)} | ATM: ${atmVal} | Lounge: ${loungeVal}]`;
+          }).join(', ')
         : 'No specific debit card associated in current D.CARD data';
+
+      const penaltyVal = s.non_maintenance_penalty || s.nonMaintenanceCharges || s.nonMaintenanceCharge || s.penaltyCharges || s.penalty || 'Not specified in available D.CARD data';
+      const sourceUrl = s.officialSourceUrl || s.official_source_url || s.officialSource || s.source_url || 'Not specified';
+      const verifiedDate = s.lastVerified || s.as_of_date || s.verified_on || s.data_verified_on || 'Not specified';
 
       return [
         `- Product: "${s.accountName}"`,
         `  Bank: ${s.bank}`,
         `  Product ID: ${s.product_id || s.id}`,
         `  Account Category: ${s.accountType || 'Savings'}`,
-        `  Minimum Balance: ${s.minimumBalance || 'Not specified'} (Zero Balance: ${s.isZeroBalance ? 'Yes' : 'No'})`,
-        `  Interest Rate: ${s.interestRate || 'Not specified'}`,
-        `  Online Opening (Video KYC): ${s.isOnlineOpening ? 'Yes' : 'No'}`,
-        `  Non-Maintenance Penalty: ${s.penaltyCharges || s.penalty || 'As per bank schedule'}`,
-        `  Eligibility: ${s.eligibility || 'Indian Resident'}`,
-        `  Key Highlights: ${(s.keyBenefits || []).join('; ') || 'Standard banking facilities'}`,
+        `  Minimum Balance: ${s.minimumBalance || 'Not specified in available D.CARD data'} (Zero Balance: ${s.isZeroBalance ? 'Yes' : 'No'})`,
+        `  Interest Rate: ${s.interestRate || 'Not specified in available D.CARD data'}`,
+        `  Online Opening (Video KYC): ${s.isOnlineOpening === true ? 'Yes' : (s.isOnlineOpening === false ? 'No' : 'Not specified')}`,
+        `  Non-Maintenance Penalty: ${penaltyVal}`,
+        `  Eligibility: ${Array.isArray(s.eligibility) ? s.eligibility.join('; ') : (s.eligibility || 'Not specified in available D.CARD data')}`,
+        `  Key Highlights: ${(s.keyBenefits || []).join('; ') || 'Not specified in available D.CARD data'}`,
         `  STRICT LINKED DEBIT CARD: ${cardStr}`,
-        `  Official Source URL: ${s.official_source_url || 'Available on official bank portal'}`
+        `  Official Source URL: ${sourceUrl}`,
+        `  Last Verified: ${verifiedDate}`
       ].join('\n');
     });
 
@@ -393,13 +421,15 @@ export function buildPromptContext(productsData) {
     const currentLines = currents.map(c => {
       const associated = getAssociatedDebitCardsForCurrentAccount(c);
       const cardStr = associated.length > 0
-        ? associated.map(card => `[Card: "${card.cardName}" (${card.network || 'Business Debit'}) | Annual Fee: ₹${card.annualFee || 'Free'}]`).join(', ')
-        : 'Business debit card as per bank variant';
+        ? associated.map(card => `[Card: "${card.cardName}" (${card.network || 'Not specified'}) | Annual Fee: ${formatFeeValue(card.annual_fee ?? card.annualFee)}]`).join(', ')
+        : 'No specific debit card associated in current D.CARD data';
 
-      const mab = c.averageBalanceRequirement || c.minimumBalance || c.monthly_average_balance || c.minimum_balance || 'Not specified';
-      const deposit = c.cashDepositLimit || c.cash_deposit_limit || 'Standard limits apply';
-      const cheques = c.freeChequeLeaves || c.chequeBook || c.free_cheque_leaves || 'Available';
-      const features = (c.keyBenefits || c.features || c.specialFeatures || []).join('; ') || 'Business current account perks';
+      const mab = c.averageBalanceRequirement || c.minimumBalance || c.monthly_average_balance || c.minimum_balance || 'Not specified in available D.CARD data';
+      const deposit = c.cashDepositLimit || c.cash_deposit_limit || 'Not specified in available D.CARD data';
+      const cheques = c.freeChequeLeaves || c.chequeBook || c.free_cheque_leaves || 'Not specified in available D.CARD data';
+      const features = (c.keyBenefits || c.features || c.specialFeatures || []).join('; ') || 'Not specified in available D.CARD data';
+      const sourceUrl = c.officialSource || c.official_source_url || c.source_url || 'Not specified';
+      const verifiedDate = c.lastVerified || c.verified_on || c.data_verified_on || 'Not specified';
 
       return [
         `- Product: "${c.accountName}"`,
@@ -410,7 +440,8 @@ export function buildPromptContext(productsData) {
         `  Free Cheque Leaves: ${cheques}`,
         `  Key Features: ${features}`,
         `  STRICT LINKED DEBIT CARD: ${cardStr}`,
-        `  Official Source URL: ${c.official_source_url || c.source_url || 'Available on official bank portal'}`
+        `  Official Source URL: ${sourceUrl}`,
+        `  Last Verified: ${verifiedDate}`
       ].join('\n');
     });
 
@@ -420,23 +451,32 @@ export function buildPromptContext(productsData) {
   // 3. Debit Cards
   if (cards.length > 0) {
     const cardLines = cards.map(c => {
-      const atm = c.atm_limit || c.cashWithdrawalLimit || (typeof c.limits?.atmLimit === 'number' ? `₹${c.limits.atmLimit.toLocaleString('en-IN')}/day` : (c.atmLimit ? `₹${c.atmLimit}/day` : 'Not specified in available data'));
-      const pos = c.pos_limit || c.purchaseLimit || (typeof c.limits?.posLimit === 'number' ? `₹${c.limits.posLimit.toLocaleString('en-IN')}/day` : (c.posLimit ? `₹${c.posLimit}/day` : 'Not specified in available data'));
-      const fee = c.annualFee === 0 || String(c.annualFee).toLowerCase() === 'free' ? 'Free (₹0)' : (c.annualFee ? `₹${c.annualFee}/yr` : 'Not specified');
+      const atm = c.atm_limit || c.cashWithdrawalLimit || (typeof c.limits?.atmLimit === 'number' ? `₹${c.limits.atmLimit.toLocaleString('en-IN')}/day` : (c.atmLimit ? `₹${c.atmLimit}/day` : 'Not specified in available D.CARD data'));
+      const pos = c.pos_limit || c.purchaseLimit || (typeof c.limits?.posLimit === 'number' ? `₹${c.limits.posLimit.toLocaleString('en-IN')}/day` : (c.posLimit ? `₹${c.posLimit}/day` : 'Not specified in available D.CARD data'));
+      const fee = formatFeeValue(c.annual_fee ?? c.annualFee);
+      const joiningFee = formatFeeValue(c.joining_fee ?? c.joiningFee);
+      const lounge = c.lounge_access || c.loungeAccess || 'Not specified in available D.CARD data';
+      const intl = c.international === true || c.internationalUsage === true ? 'Supported' : (c.international === false || c.internationalUsage === false ? 'Domestic only' : 'Not specified in available D.CARD data');
+      const contactless = c.contactless === true ? 'Supported' : (c.contactless === false ? 'Not supported' : 'Not specified in available D.CARD data');
+      const rewards = c.cashback || c.rewards || c.benefits || 'Not specified in available D.CARD data';
+      const sourceUrl = c.officialWebsite || c.official_source_url || c.officialSource || 'Not specified';
+      const status = c.verificationStatus || c.verification_status || 'Unverified';
+      const verifiedDate = c.lastVerified || c.as_of_date || 'Not specified';
 
       return [
         `- Debit Card: "${c.cardName}"`,
         `  Bank: ${c.bank}`,
-        `  Network: ${c.network || 'Visa/RuPay'}`,
+        `  Network: ${c.network || 'Not specified'}`,
         `  Annual Fee: ${fee}`,
-        `  Joining Fee: ${c.joiningFee ? `₹${c.joiningFee}` : '₹0'}`,
+        `  Joining Fee: ${joiningFee}`,
         `  ATM Limit: ${atm}`,
         `  POS/E-Commerce Limit: ${pos}`,
-        `  Lounge Access: ${c.loungeAccess || 'No complimentary lounge access'}`,
-        `  International Usage: ${c.international ? 'Supported' : 'Domestic only'}`,
-        `  Contactless: ${c.contactless ? 'Supported' : 'Not supported'}`,
-        `  Rewards/Cashback: ${c.cashback || c.rewards || c.benefits || 'Standard reward points'}`,
-        `  Official Source URL: ${c.official_source_url || 'Available on official bank portal'}`
+        `  Lounge Access: ${lounge}`,
+        `  International Usage: ${intl}`,
+        `  Contactless: ${contactless}`,
+        `  Rewards/Cashback: ${rewards}`,
+        `  Verification Status: ${status} (Last Verified: ${verifiedDate})`,
+        `  Official Source URL: ${sourceUrl}`
       ].join('\n');
     });
 

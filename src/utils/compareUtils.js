@@ -77,15 +77,8 @@ export function calculateCardAIScore(card = {}) {
   let benefitsScore = Math.round(55 + (perksCount * 6.5));
   benefitsScore = Math.min(98, Math.max(50, benefitsScore));
 
-  let trustScoreVal = card.verificationStatus === 'Verified' ? 95 : 85;
-
-  let digitalScore = categoryStr.includes('digital') || bankStr.includes("fi money") ? 96 : 88;
-  if (cardNameStr.includes("wealth") || cardNameStr.includes("private") || cardNameStr.includes("platinum")) {
-    digitalScore = 95;
-  }
-
-  let overallScore = Math.round((chargesScore * 0.3) + (benefitsScore * 0.3) + (trustScoreVal * 0.2) + (digitalScore * 0.2));
-  return Math.min(98, Math.max(50, overallScore));
+  // Unsupported heuristic trust/digital scores removed — return null until defensible methodology exists.
+  return null;
 }
 
 /**

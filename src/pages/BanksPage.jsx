@@ -34,7 +34,8 @@ import { savingsAccounts as defaultSavingsAccounts, getAssociatedDebitCards, get
 import { savingsAccountService } from '../services/savingsAccountService';
 import { currentAccounts as defaultCurrentAccounts } from '../data/currentAccounts/index.js';
 import { currentAccountService } from '../services/currentAccountService';
-import { getCoveredBanksDirectory, getInstitutionalProfileForBank, canonicalBankName, getBankBrandTheme } from '../utils/bankDirectoryUtils';
+import { getCoveredBanksDirectory, getInstitutionalProfileForBank, canonicalBankName, getBankBrandTheme, LEGACY_NUMERIC_BANK_ID_MAP } from '../utils/bankDirectoryUtils';
+import { isLegacyAliasCard } from '../data/debitCardsData';
 import { useWishlist } from '../context/WishlistContext';
 import DebitCardCard from '../components/DebitCardCard';
 import SavingsAccountCard from '../components/SavingsAccountCard';
@@ -46,6 +47,7 @@ import IDFCTierBenefitsComparison from '../components/IDFCTierBenefitsComparison
 import ICICIBSavingsDetailView from '../components/ICICIBSavingsDetailView';
 import { useSEO } from '../hooks/useSEO';
 import { useLanguage } from '../context/LanguageContext';
+import ReportDataModal from '../components/ReportDataModal';
 
 function BanksPage({ 
   activeCardsList = null, 
@@ -67,21 +69,35 @@ function BanksPage({
     return getCoveredBanksDirectory(activeCardsList);
   }, [activeCardsList]);
 
-  // Determine active bank based on URL param :id or default to first bank (SBI)
+  // Determine active bank based on URL param :id (stable bankId slug -> frozen pre-migration legacy numeric ID -> name/alias)
+  // Never fall back to coveredBanks[0] when an explicit :id is invalid so bad URLs do not silently redirect to the wrong bank.
   const activeBankObj = useMemo(() => {
     if (!coveredBanks || coveredBanks.length === 0) return null;
     if (id) {
       const q = String(id).toLowerCase().trim();
-      const match = coveredBanks.find(b => 
-        String(b.id) === q || 
-        b.name.toLowerCase() === q || 
+      const mappedSlug = LEGACY_NUMERIC_BANK_ID_MAP[q];
+      const match = coveredBanks.find(b =>
+        String(b.bankId || '').toLowerCase() === q ||
+        (mappedSlug && String(b.bankId || '').toLowerCase() === mappedSlug) ||
+        b.name.toLowerCase() === q ||
         canonicalBankName(b.name).toLowerCase() === q ||
         b.logoText.toLowerCase() === q
       );
-      if (match) return match;
+      return match || null;
     }
     return coveredBanks[0];
   }, [coveredBanks, id]);
+
+  const isBankNotFound = Boolean(id && !activeBankObj);
+
+  // Redirect legacy numeric/alias /banks/:id URLs to canonical stable /banks/:bankId slug
+  useEffect(() => {
+    if (id && activeBankObj?.bankId && String(id).toLowerCase().trim() !== activeBankObj.bankId) {
+      navigate(`/banks/${activeBankObj.bankId}`, { replace: true });
+    }
+  }, [id, activeBankObj, navigate]);
+
+  const canonicalBankSlug = activeBankObj?.bankId || activeBankObj?.id || id;
 
   const seoTitle = id && activeBankObj
     ? `${activeBankObj.name} – Bank Profile, Debit Cards & Savings Accounts | D.Card`
@@ -92,7 +108,7 @@ function BanksPage({
     : "Explore profiles of leading public, private, and small finance banks in India. Compare savings accounts and debit card offerings on D.Card.";
 
   const seoCanonical = id && activeBankObj
-    ? `https://www.dcard.website/banks/${id}`
+    ? `https://www.dcard.website/banks/${canonicalBankSlug}`
     : "https://www.dcard.website/banks";
 
   const breadcrumbElements = [
@@ -155,7 +171,7 @@ function BanksPage({
     setSelectedBankName(bankName);
     const bankObj = coveredBanks.find(b => b.name === bankName);
     if (bankObj) {
-      navigate(`/banks/${bankObj.id}`, { replace: true });
+      navigate(`/banks/${bankObj.bankId || bankObj.id}`, { replace: true });
     }
   };
 
@@ -177,6 +193,7 @@ function BanksPage({
   // In-Bank Search & Filter State
   const [bankSearchQuery, setBankSearchQuery] = useState('');
   const [productCategoryFilter, setProductCategoryFilter] = useState('All'); // 'All' | 'Debit Cards' | 'Savings Accounts' | 'Current Accounts'
+  const [isReportOpen, setIsReportOpen] = useState(false);
 
   const [allSavingsAccounts, setAllSavingsAccounts] = useState(defaultSavingsAccounts);
   const [allCurrentAccounts, setAllCurrentAccounts] = useState(defaultCurrentAccounts);
@@ -203,6 +220,7 @@ function BanksPage({
     // Filter Debit Cards for this bank
     const sourceDebitCards = (activeCardsList && activeCardsList.length > 0) ? activeCardsList : defaultDebitCards;
     const bankCards = sourceDebitCards.filter(c => {
+      if (isLegacyAliasCard(c)) return false;
       const cBank = canonicalBankName(c.bank || c.bankName || "");
       return cBank.toLowerCase() === canonicalName.toLowerCase();
     });
@@ -303,6 +321,32 @@ function BanksPage({
     });
   };
 
+  if (isBankNotFound) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16 relative z-20 text-center space-y-5">
+        <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <Building2 className="w-6 h-6 text-slate-500 dark:text-slate-300" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+            Bank Not Found
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+            We couldn&apos;t find a bank profile matching &ldquo;{String(id)}&rdquo;. It may have moved to a new URL or is not currently listed in the D.CARD directory.
+          </p>
+          <div className="pt-2">
+            <Link
+              to="/banks"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors"
+            >
+              Browse All Banks
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 relative z-20 space-y-8 text-left select-none">
       
@@ -344,7 +388,7 @@ function BanksPage({
         <div className="absolute right-0 top-0 w-96 h-96 rounded-full bg-white/10 blur-3xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 min-w-0 w-full md:w-auto">
             <div className="w-20 h-20 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-white/40 flex items-center justify-center shadow-xl shrink-0 p-2">
               <BankLogo bankName={canonicalName} size="lg" className="w-full h-full border-0 shadow-none bg-transparent" />
             </div>
@@ -354,8 +398,12 @@ function BanksPage({
                 <span className="px-3 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10.5px] font-black uppercase tracking-widest border border-white/30">
                   {profile.ownershipType}
                 </span>
-                <span className="px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10.5px] font-black uppercase tracking-widest border border-emerald-400/30 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> {isHindi ? 'सत्यापित संस्थान' : 'Verified Institution'}
+                <span className={`px-3 py-0.5 rounded-full text-[10.5px] font-black uppercase tracking-widest border flex items-center gap-1 ${
+                  profile.isMetadataVerified
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+                    : 'bg-amber-500/20 text-amber-200 border-amber-400/30'
+                }`}>
+                  <CheckCircle2 className="w-3 h-3" /> {profile.isMetadataVerified ? (isHindi ? 'सत्यापित संस्थान' : 'Verified Institution') : (isHindi ? 'प्रोफ़ाइल सत्यापन लंबित' : 'Metadata Pending Verification')}
                 </span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
@@ -487,9 +535,13 @@ function BanksPage({
 
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{t('banks.viewOfficialPortal', 'Official Portal')}</span>
-            <a href={profile.officialWebsite} target="_blank" rel="noopener noreferrer" className="font-extrabold text-[#2563EB] dark:text-[#60A5FA] text-xs mt-0.5 block truncate hover:underline">
-              {profile.officialWebsite.replace("https://", "")}
-            </a>
+            {profile.officialWebsite ? (
+              <a href={profile.officialWebsite} target="_blank" rel="noopener noreferrer" className="font-extrabold text-[#2563EB] dark:text-[#60A5FA] text-xs mt-0.5 block truncate hover:underline">
+                {profile.officialWebsite.replace(/^https?:\/\//, "")}
+              </a>
+            ) : (
+              <span className="font-extrabold text-slate-500 text-xs mt-0.5 block">{isHindi ? 'उपलब्ध नहीं' : 'Not verified'}</span>
+            )}
           </div>
         </div>
 
@@ -513,7 +565,7 @@ function BanksPage({
 
       {/* ── 7. SEARCH & FILTER WITHIN BANK PRODUCTS ── */}
       <div className="p-5 rounded-3xl glass-card-premium border border-slate-200 dark:border-slate-800 shadow-soft flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 sm:pb-0">
           {[
             { key: 'All', label: t('common.all', 'All') },
             { key: 'Debit Cards', label: t('banks.debitCardsTab', 'Debit Cards') },
@@ -523,7 +575,7 @@ function BanksPage({
             <button
               key={catItem.key}
               onClick={() => setProductCategoryFilter(catItem.key)}
-              className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 productCategoryFilter === catItem.key
                   ? 'bg-[#2563EB] text-white shadow-xs'
                   : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-[#2563EB]'
@@ -845,10 +897,37 @@ function BanksPage({
             : `Information shown is for comparison and informational purposes only. Savings Account, Current Account, and Debit Card features, interest rates, fees, charges, eligibility requirements, limits, and benefits may change over time. Please verify the latest details directly on ${canonicalName}'s official website before making a decision.`}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-200/60 dark:border-amber-900/40 text-xs font-semibold">
-          <span>{isHindi ? `स्रोत: आधिकारिक ${canonicalName} पोर्टल` : `Source: Official ${canonicalName} Portal`}</span>
-          <span>{isHindi ? 'अंतिम सत्यापन: अगस्त 2026' : 'Last Verified: August 2026'}</span>
+          <span>
+            {profile.officialWebsite
+              ? (isHindi ? `स्रोत: आधिकारिक ${canonicalName} पोर्टल` : `Source: Official ${canonicalName} Portal`)
+              : (isHindi ? 'स्रोत: सत्यापन लंबित' : 'Source: Pending Verification')}
+          </span>
+          <div className="flex items-center gap-4 flex-wrap">
+            <span>
+              {profile.isMetadataVerified
+                ? (isHindi ? 'संस्थागत विवरण सत्यापित' : 'Institution metadata curated')
+                : (isHindi ? 'संस्थागत विवरण सत्यापन लंबित' : 'Institution metadata pending verification')}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsReportOpen(true)}
+              className="inline-flex items-center gap-1 font-bold text-amber-800 dark:text-amber-300 underline hover:opacity-80 cursor-pointer"
+            >
+              <Info className="w-3.5 h-3.5" />
+              {isHindi ? 'गलत जानकारी रिपोर्ट करें' : 'Report incorrect data'}
+            </button>
+          </div>
         </div>
       </div>
+
+      <ReportDataModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        entityType="bank"
+        entityId={String(activeBankObj?.id || '')}
+        entityName={canonicalName}
+        pageUrl={`/banks/${activeBankObj?.bankId || activeBankObj?.id || ''}`}
+      />
     </main>
   );
 }

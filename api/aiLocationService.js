@@ -160,6 +160,13 @@ export function isAtmWithdrawalLimitQuery(message = '') {
   
   if (isLimitPhrase) return true;
 
+  // Do not confuse account cash deposit limits with debit card ATM withdrawal limits
+  const isCashDepositOrCurrentAccount = /\b(cash\s+deposit|current\s+account|current\s+accounts|business\s+account|business\s+accounts|चालू\s+खात)/i.test(lower);
+  const explicitlyMentionsAtmOrDebit = /\b(atm|debit\s+card|withdrawal|withdraw|pos\s+limit|pos\s+limits)\b/i.test(lower);
+  if (isCashDepositOrCurrentAccount && !explicitlyMentionsAtmOrDebit) {
+    return false;
+  }
+
   // General check: mentions limit/withdrawal AND atm/card
   const hasLimitWord = /\b(limit|limits|withdrawal|withdraw|per day|per-day|daily|maximum|max|how much cash|kitna cash|kitne paise|seema|cap)\b/i.test(lower);
   const mentionsAtmOrCard = /\b(atm|cash|withdrawal|withdraw|debit card|card)\b/i.test(lower);

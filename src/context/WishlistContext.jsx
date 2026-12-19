@@ -51,7 +51,18 @@ export function WishlistProvider({ children }) {
                 productType: 'savingsAccount'
               };
             }
-            const matchCard = debitCards.find(c => String(c.id) === String(itemId));
+            const itemSlug = item.card?.card_id || (typeof item.card_id === 'string' && isNaN(Number(item.card_id)) ? item.card_id : null);
+            const itemBankLower = String(item.bank_name || item.card?.bank || '').trim().toLowerCase();
+            const itemCardNameLower = String(item.card_name || item.card?.cardName || '').trim().toLowerCase();
+
+            // Prefer stable card_id slug -> bank_name + card_name -> numeric id fallback
+            const matchCard =
+              (itemSlug && debitCards.find(c => c.card_id && String(c.card_id) === String(itemSlug))) ||
+              (itemBankLower && itemCardNameLower && debitCards.find(c =>
+                String(c.bank || '').trim().toLowerCase() === itemBankLower &&
+                String(c.cardName || '').trim().toLowerCase() === itemCardNameLower
+              )) ||
+              debitCards.find(c => String(c.id) === String(itemId));
             return matchCard || item.card || { 
               id: itemId, 
               cardName: item.card_name || 'Debit Card', 

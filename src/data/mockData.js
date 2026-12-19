@@ -1,4 +1,4 @@
-import { masterDebitCards, allMasterDebitCards } from "./debitCardsData.js";
+import { masterDebitCards, allMasterDebitCards, isLegacyAliasCard } from "./debitCardsData.js";
 import { normalizeCard, deduplicateCards } from "../utils/compareUtils.js";
 
 export const bankCards = [
@@ -1067,7 +1067,7 @@ export const debitCards = [
     "dataConfidence": "Needs Verification"
   },
   {
-    "id": 23,
+    "id": 622,
     "card_id": "canara-bank-visa-classic",
     "image": "/images/cards/card-23.png",
     "bank": "Canara Bank",
@@ -1133,7 +1133,7 @@ export const debitCards = [
     "dataConfidence": "Verified"
   },
   {
-    "id": 24,
+    "id": 623,
     "card_id": "canara-bank-visa-platinum",
     "image": "/images/cards/card-24.png",
     "bank": "Canara Bank",
@@ -1191,7 +1191,7 @@ export const debitCards = [
     "dataConfidence": "Verified"
   },
   {
-    "id": 25,
+    "id": 624,
     "card_id": "canara-bank-rupay-select",
     "image": "/images/cards/card-25.png",
     "bank": "Canara Bank",
@@ -1907,15 +1907,15 @@ export const debitCards = [
     "bank": "ICICI Bank",
     "cardName": "ICICI Coral Debit Card",
     "network": "Visa/RuPay",
-    "annualFee": "Rs.199 + GST",
-    "numAnnualFee": 199,
-    "joiningFee": "Not Available",
+    "annualFee": "₹749 + GST",
+    "numAnnualFee": 749,
+    "joiningFee": "₹749 + GST",
     "international": true,
     "contactless": true,
-    "loungeAccess": "Not Available",
+    "loungeAccess": "Up to 2 complimentary domestic airport lounge visits/quarter (min ₹10,000 E-com/POS spend in preceding quarter)",
     "forexMarkup": "Not Available",
     "cashback": "Not Available",
-    "bestFor": "Everyday banking, Entry-level rewards",
+    "bestFor": "Everyday banking, Domestic lounge access",
     "rating": 4.1,
     "isPopular": false,
     "applyUrl": "https://www.icicibank.com",
@@ -1923,21 +1923,21 @@ export const debitCards = [
     "minBalance": 2000,
     "interestRate": 3,
     "cashbackPct": 0,
-    "atmCharges": "Daily Limit: Rs.50,000/day",
-    "benefits": "ICICI's popular entry-tier debit card with PAYBACK reward points on daily spends.",
+    "atmCharges": "Daily Limit: ₹1,00,000/day (Dom) | ₹2,00,000/day (Intl)",
+    "benefits": "ICICI Bank Coral Debit Card with ₹749 + GST annual/joining fee and up to 2 complimentary domestic airport lounge visits per quarter (₹10,000 spend criteria).",
     "tags": [
-      "Lowest Charges"
+      "Lounge Access"
     ],
     "pros": [
-      "ICICI's popular entry-tier debit card with PAYBACK reward points on daily spends.",
+      "Up to 2 complimentary domestic airport lounge visits/quarter (spend criteria apply)",
       "Contactless tap & pay supported"
     ],
     "cons": [
-      "Annual fee of Rs.199 + GST applies"
+      "Annual fee of ₹749 + GST applies"
     ],
     "features": [
-      "ATM Limit: Rs.50,000/day",
-      "POS Limit: Rs.1,00,000/day",
+      "ATM Limit: ₹1,00,000/day (Dom) | ₹2,00,000/day (Intl)",
+      "POS Limit: ₹5,00,000/day (Dom) | ₹2,00,000/day (Intl)",
       "Lounge Access: Not Available",
       "Contactless Support: Yes"
     ],
@@ -2029,13 +2029,13 @@ export const debitCards = [
     "bank": "ICICI Bank",
     "cardName": "ICICI Sapphiro Debit Card",
     "network": "Visa Signature",
-    "annualFee": "Rs.999 + GST",
-    "numAnnualFee": 999,
-    "joiningFee": "Not Available",
+    "annualFee": "₹2,499 + GST (Business variant: ₹1,999 + GST)",
+    "numAnnualFee": 2499,
+    "joiningFee": "₹2,499 + GST (Business variant: ₹1,999 + GST)",
     "international": true,
     "contactless": true,
-    "loungeAccess": "Complimentary domestic and international lounge access",
-    "forexMarkup": "Lower forex markup",
+    "loungeAccess": "4 complimentary airport lounge visits/quarter (min ₹10,000 eligible spend in preceding quarter)",
+    "forexMarkup": "Not Available",
     "cashback": "Not Available",
     "bestFor": "Premium travel, High spenders",
     "rating": 4.5,
@@ -2045,22 +2045,22 @@ export const debitCards = [
     "minBalance": 2000,
     "interestRate": 3,
     "cashbackPct": 0,
-    "atmCharges": "Daily Limit: Rs.1,50,000/day",
-    "benefits": "ICICI's premium debit card with international lounge access and travel insurance benefits.",
+    "atmCharges": "Daily Limit: ₹1,50,000/day (Dom) | ₹2,00,000/day (Intl)",
+    "benefits": "ICICI Bank Sapphiro Debit Card with 4 complimentary airport lounge visits per quarter (₹10,000 spend criteria) and ₹500 Tata CLiQ voucher on annual fee payment.",
     "tags": [
       "Premium Features"
     ],
     "pros": [
-      "ICICI's premium debit card with international lounge access and travel insurance benefits.",
+      "4 complimentary airport lounge visits/quarter (spend criteria apply)",
       "Contactless tap & pay supported"
     ],
     "cons": [
-      "Annual fee of Rs.999 + GST applies"
+      "Annual fee of ₹2,499 + GST applies (Business variant: ₹1,999 + GST)"
     ],
     "features": [
-      "ATM Limit: Rs.1,50,000/day",
-      "POS Limit: Rs.3,00,000/day",
-      "Lounge Access: Complimentary domestic and international lounge access",
+      "ATM Limit: ₹1,50,000/day (Dom) | ₹2,00,000/day (Intl)",
+      "POS Limit: ₹7,50,000/day (Dom) | ₹3,50,000/day (Intl)",
+      "Lounge Access: 4 complimentary airport lounge visits/quarter",
       "Contactless Support: Yes"
     ],
     "verificationStatus": "Verified",
@@ -6329,11 +6329,13 @@ export const filterOptions = [
   "Zero Fee",
 ];
 
-export const jsonDebitCards = (allMasterDebitCards || masterDebitCards || []).map(c => normalizeCard({
-  ...c,
-  id: c.card_id,
-  dataset: 'json'
-}));
+export const jsonDebitCards = (allMasterDebitCards || masterDebitCards || [])
+  .filter(c => !isLegacyAliasCard(c))
+  .map(c => normalizeCard({
+    ...c,
+    id: c.card_id,
+    dataset: 'json'
+  }));
 
 export const normalizedMockDebitCards = (debitCards || []).map(c => normalizeCard({
   ...c,

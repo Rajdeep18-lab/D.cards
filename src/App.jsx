@@ -132,7 +132,7 @@ function getCardLimits(card) {
 const BANK_PROFILES = {
   "HDFC Bank": {
     overview: "HDFC Bank is India's leading private sector bank, renowned for its extensive domestic branch network and premium customer service ecosystems.",
-    trustScore: "9.8/10",
+    trustScore: "Not verified",
     topCards: ["EasyShop Platinum Debit Card"],
     pros: ["Highest network acceptance", "Strong lifestyle reward structures", "Excellent mobile app integration"],
     cons: ["Higher average balance requirement", "Strict lounge spend eligibility criteria"],
@@ -141,7 +141,7 @@ const BANK_PROFILES = {
   },
   "ICICI Bank": {
     overview: "ICICI Bank is a premier private sector bank in India, known for its technologically advanced digital platforms and massive merchant networks.",
-    trustScore: "9.6/10",
+    trustScore: "Not verified",
     topCards: ["Coral Debit Card", "Sapphiro Debit Card"],
     pros: ["Extensive online shopping discounts", "Best-in-class movie rewards (BOGO deals)", "Zero-maintenance virtual cards support"],
     cons: ["Slightly high card reissuance fees", "Confusing reward tiers structure"],
@@ -150,7 +150,7 @@ const BANK_PROFILES = {
   },
   "SBI": {
     overview: "State Bank of India is the country's largest public sector bank, boasting an unmatched rural-urban footprint and absolute capital security.",
-    trustScore: "9.5/10",
+    trustScore: "Not verified",
     topCards: ["Global International Debit Card", "Platinum International Debit Card"],
     pros: ["Lowest annual maintenance charges", "Widest ATM network footprint in India", "Beginner and student-friendly account linkage"],
     cons: ["Basic reward rates", "Slower customer support channels"],
@@ -159,7 +159,7 @@ const BANK_PROFILES = {
   },
   "Axis Bank": {
     overview: "Axis Bank is a high-growth private sector bank in India, particularly celebrated for its elite relationship programs (Burgundy & Priority Banking).",
-    trustScore: "9.7/10",
+    trustScore: "Not verified",
     topCards: ["Burgundy Debit Card", "Priority Debit Card"],
     pros: ["Ultra-high transaction limits on top tiers", "Premium concierge and lifestyle support", "Zero forex markup on elite cards"],
     cons: ["Extremely high balance relationships required for waivers", "Paid cards have high joining fee"],
@@ -1097,6 +1097,8 @@ function AppContent() {
               element={
                 <SavingsAccountsPage
                   onSelectDebitCard={(card) => setSelectedCard(card)}
+                  compareQueue={savingsCompareQueue}
+                  setCompareQueue={setSavingsCompareQueue}
                 />
               } 
             />
@@ -1109,14 +1111,21 @@ function AppContent() {
               element={
                 <SavingsAccountDetailPage
                   onSelectDebitCard={(card) => setSelectedCard(card)}
+                  compareQueue={savingsCompareQueue}
                   onToggleCompare={(acc) => {
+                    if (!acc) return;
+                    const accKey = String(acc.id || acc.product_id);
                     setSavingsCompareQueue(prev => {
-                      if (prev.some(a => String(a.id) === String(acc.id))) return prev;
-                      if (prev.length >= 3) return prev;
+                      if (prev.some(a => String(a.id || a.product_id) === accKey)) {
+                        return prev.filter(a => String(a.id || a.product_id) !== accKey);
+                      }
+                      if (prev.length >= 3) {
+                        toast("You can compare up to 3 savings accounts at a time", "warning");
+                        return prev;
+                      }
                       return [...prev, acc];
                     });
                   }}
-                  isCompared={false}
                 />
               } 
             />
@@ -1141,6 +1150,8 @@ function AppContent() {
               element={
                 <CurrentAccountsPage
                   onSelectDebitCard={(card) => setSelectedCard(card)}
+                  compareQueue={currentCompareQueue}
+                  setCompareQueue={setCurrentCompareQueue}
                 />
               } 
             />
@@ -1157,14 +1168,21 @@ function AppContent() {
               element={
                 <CurrentAccountDetailPage
                   onSelectDebitCard={(card) => setSelectedCard(card)}
+                  compareQueue={currentCompareQueue}
                   onToggleCompare={(acc) => {
+                    if (!acc) return;
+                    const accKey = String(acc.id || acc.product_id);
                     setCurrentCompareQueue(prev => {
-                      if (prev.some(a => String(a.id) === String(acc.id))) return prev;
-                      if (prev.length >= 3) return prev;
+                      if (prev.some(a => String(a.id || a.product_id) === accKey)) {
+                        return prev.filter(a => String(a.id || a.product_id) !== accKey);
+                      }
+                      if (prev.length >= 3) {
+                        toast("You can compare up to 3 current accounts at a time", "warning");
+                        return prev;
+                      }
                       return [...prev, acc];
                     });
                   }}
-                  isCompared={false}
                 />
               } 
             />

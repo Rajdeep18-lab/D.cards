@@ -175,6 +175,134 @@ export const BANKS = [
     logo: "/logos/idbi.svg",
     color: "#0f766e",
     aliases: ["idbi", "idbi bank"]
+  },
+  {
+    bankId: "iob",
+    bankName: "Indian Overseas Bank",
+    shortName: "IOB",
+    logo: "/logos/default-bank.svg",
+    color: "#1d4ed8",
+    aliases: ["iob", "indian overseas bank", "indian overseas"]
+  },
+  {
+    bankId: "karnataka",
+    bankName: "Karnataka Bank",
+    shortName: "Karnataka Bank",
+    logo: "/logos/default-bank.svg",
+    color: "#7c2d12",
+    aliases: ["karnataka", "karnataka bank", "ktk bank"]
+  },
+  {
+    bankId: "dcb",
+    bankName: "DCB Bank",
+    shortName: "DCB Bank",
+    logo: "/logos/default-bank.svg",
+    color: "#0369a1",
+    aliases: ["dcb", "dcb bank", "development credit bank"]
+  },
+  {
+    bankId: "equitas",
+    bankName: "Equitas Small Finance Bank",
+    shortName: "Equitas SFB",
+    logo: "/logos/default-bank.svg",
+    color: "#1e40af",
+    aliases: ["equitas", "equitas sfb", "equitas small finance", "equitas small finance bank"]
+  },
+  {
+    bankId: "ujjivan",
+    bankName: "Ujjivan Small Finance Bank",
+    shortName: "Ujjivan SFB",
+    logo: "/logos/default-bank.svg",
+    color: "#0f766e",
+    aliases: ["ujjivan", "ujjivan sfb", "ujjivan small finance", "ujjivan small finance bank"]
+  },
+  {
+    bankId: "jana",
+    bankName: "Jana Small Finance Bank",
+    shortName: "Jana SFB",
+    logo: "/logos/default-bank.svg",
+    color: "#4338ca",
+    aliases: ["jana", "jana sfb", "jana small finance", "jana small finance bank"]
+  },
+  {
+    bankId: "esaf",
+    bankName: "ESAF Small Finance Bank",
+    shortName: "ESAF SFB",
+    logo: "/logos/default-bank.svg",
+    color: "#b45309",
+    aliases: ["esaf", "esaf sfb", "esaf small finance", "esaf small finance bank"]
+  },
+  {
+    bankId: "suryoday",
+    bankName: "Suryoday Small Finance Bank",
+    shortName: "Suryoday SFB",
+    logo: "/logos/default-bank.svg",
+    color: "#c2410c",
+    aliases: ["suryoday", "suryoday sfb", "suryoday small finance", "suryoday small finance bank"]
+  },
+  {
+    bankId: "fi",
+    bankName: "Fi Money",
+    shortName: "Fi Money",
+    logo: "/logos/default-bank.svg",
+    color: "#059669",
+    aliases: ["fi", "fi money", "epifi"]
+  },
+  {
+    bankId: "jupiter",
+    bankName: "Jupiter",
+    shortName: "Jupiter",
+    logo: "/logos/default-bank.svg",
+    color: "#dc2626",
+    aliases: ["jupiter", "jupiter money"]
+  },
+  {
+    bankId: "niyo",
+    bankName: "Niyo",
+    shortName: "Niyo",
+    logo: "/logos/default-bank.svg",
+    color: "#2563eb",
+    aliases: ["niyo", "niyo global", "niyox"]
+  },
+  {
+    bankId: "freo",
+    bankName: "Freo",
+    shortName: "Freo",
+    logo: "/logos/default-bank.svg",
+    color: "#4f46e5",
+    aliases: ["freo", "freo save"]
+  },
+  {
+    bankId: "airtel",
+    bankName: "Airtel Payments Bank",
+    shortName: "Airtel Payments",
+    logo: "/logos/default-bank.svg",
+    color: "#e11d48",
+    aliases: ["airtel", "airtel payments bank", "airtel bank"]
+  },
+  {
+    bankId: "ippb",
+    bankName: "India Post Payments Bank",
+    shortName: "IPPB",
+    logo: "/logos/default-bank.svg",
+    color: "#b91c1c",
+    aliases: ["ippb", "india post", "india post payments bank", "post bank"]
+  },
+  {
+    bankId: "sib",
+    bankName: "South Indian Bank",
+    shortName: "SIB",
+    logo: "/logos/default-bank.svg",
+    color: "#991b1b",
+    aliases: ["sib", "south indian", "south indian bank"]
+  },
+  {
+    bankId: "cub",
+    bankName: "City Union Bank",
+    shortName: "CUB",
+    logo: "/logos/default-bank.svg",
+    color: "#1e3a8a",
+    aliases: ["cub", "city union", "city union bank"]
   }
 ];
 

@@ -43,6 +43,7 @@ import { referralService } from '../services/referralService';
 import DebitCardVisual from '../components/DebitCardVisual';
 import BankLogo from '../components/BankLogo';
 import { useLanguage } from '../context/LanguageContext';
+import ReportDataModal from '../components/ReportDataModal';
 
 /* ─── constants ─────────────────────────────────────────────────────────────── */
 
@@ -245,10 +246,21 @@ function DetailPageSkeleton() {
   );
 }
 
+/* Backward-compatible redirects for duplicate/alias debit card IDs & slugs */
+const LEGACY_CARD_REDIRECTS = {
+  '201': 'icici-bank-icici-coral-debit-card',
+  'icici-bank-icici-coral-debit-card-201': 'icici-bank-icici-coral-debit-card',
+  'icici-coral-debit-card': 'icici-bank-icici-coral-debit-card',
+  '202': 'icici-bank-icici-sapphiro-debit-card',
+  'icici-bank-icici-sapphiro-debit-card-202': 'icici-bank-icici-sapphiro-debit-card',
+  'icici-sapphiro-debit-card': 'icici-bank-icici-sapphiro-debit-card',
+};
+
 /* ─── main component ─────────────────────────────────────────────────────────── */
 
 export default function DebitCardDetailPage({ toggleCompareQueue, compareQueue }) {
   const { id } = useParams();
+  const redirectTarget = id ? LEGACY_CARD_REDIRECTS[String(id).trim().toLowerCase()] : null;
   const navigate = useNavigate();
   const { toggleWishlist, isWishlisted } = useWishlist();
   const { user, openAuthModal } = useAuth();
@@ -290,6 +302,13 @@ export default function DebitCardDetailPage({ toggleCompareQueue, compareQueue }
   /* ── Resolve card from ALL debit cards ── */
   const card = useMemo(() => resolveCard(id), [id]);
 
+  // Redirect legacy duplicate IDs / short aliases to canonical card_id slug URL (safe hook order)
+  useEffect(() => {
+    if (redirectTarget) {
+      navigate(`/debit-cards/${redirectTarget}`, { replace: true });
+    }
+  }, [redirectTarget, navigate]);
+
   /* ── Derived scalar fields ── */
   const cardId      = card?.id ?? null;
   const cardSlug    = card?.card_id ?? null;
@@ -315,6 +334,8 @@ export default function DebitCardDetailPage({ toggleCompareQueue, compareQueue }
   const description     = safeStr(card?.description);
 
   // Official website & apply URL
+  const [isReportOpen, setIsReportOpen] = useState(false);
+
   const officialWebsite = safeStr(card?.officialWebsite || card?.official_website || card?.officialSource || card?.source);
   const applyLink       = card?.applyLink || card?.applyUrl || card?.officialWebsite || '#';
 
@@ -705,7 +726,11 @@ export default function DebitCardDetailPage({ toggleCompareQueue, compareQueue }
                   <ShieldCheck className="w-5 h-5 text-emerald-400" aria-hidden />
                 </div>
                 <div className="space-y-0.5">
-                  <h3 className="text-xs font-black text-emerald-400">{isHindi ? 'सत्यापित डेटा' : 'Verified Data'}</h3>
+                  <h3 className="text-xs font-black text-emerald-400">
+                    {verificationStatus.toLowerCase() === 'verified'
+                      ? (isHindi ? 'सत्यापित डेटा' : 'Verified Data')
+                      : (isHindi ? 'सत्यापन लंबित' : 'Pending Verification')}
+                  </h3>
                   <p className="text-[10px] text-slate-400 leading-snug">
                     {verificationInfo !== NA
                       ? verificationInfo
@@ -714,13 +739,13 @@ export default function DebitCardDetailPage({ toggleCompareQueue, compareQueue }
                 </div>
               </div>
               <div className="border-t border-emerald-500/10 pt-3 space-y-1.5 text-[10px]">
-                <div className="flex justify-between">
-                  <span className="text-slate-500 font-semibold">{isHindi ? 'स्थिति' : 'Status'}</span>
-                  <span className="text-emerald-400 font-bold">{verificationStatus}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 font-semibold shrink-0">{isHindi ? 'स्थिति' : 'Status'}</span>
+                  <span className="text-emerald-400 font-bold text-right">{verificationStatus}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 font-semibold">{isHindi ? 'अंतिम सत्यापन' : 'Last verified'}</span>
-                  <span className="text-slate-300 font-bold">{lastVerified}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 font-semibold shrink-0">{isHindi ? 'अंतिम सत्यापन' : 'Last verified'}</span>
+                  <span className="text-slate-300 font-bold text-right">{lastVerified}</span>
                 </div>
                 {officialWebsite !== NA && (
                   <div className="flex justify-between items-center">
@@ -1288,8 +1313,25 @@ export default function DebitCardDetailPage({ toggleCompareQueue, compareQueue }
                       {isHindi ? 'आधिकारिक बैंक वेबसाइट पर जाएं' : 'Visit Official Bank Website'}
                     </a>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setIsReportOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 hover:underline pt-1 cursor-pointer"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5" aria-hidden />
+                    {isHindi ? 'गलत जानकारी रिपोर्ट करें' : 'Report incorrect data'}
+                  </button>
                 </div>
               </section>
+
+              <ReportDataModal
+                isOpen={isReportOpen}
+                onClose={() => setIsReportOpen(false)}
+                entityType="debit_card"
+                entityId={String(card?.card_id || card?.id || id || '')}
+                entityName={`${bankName} ${cardName}`}
+                pageUrl={`/debit-cards/${id}`}
+              />
 
             </div>{/* end divide-y */}
           </div>{/* end right panel */}

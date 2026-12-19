@@ -1,74 +1,51 @@
 import dcardDebitCardsRaw from "../../dcard_debit_cards.json" with { type: "json" };
 import { normalizeCard } from "./compareUtils.js";
+import { normalizeBankId } from "../data/banks.js";
+import { isLegacyAliasCard } from "../data/debitCardsData.js";
 
-// Bank Interest Rates Lookup (defaults by bank category)
-const BANK_INTEREST_RATES = {
-  "State Bank of India": 2.7,
-  "SBI": 2.7,
-  "HDFC Bank": 3.0,
-  "ICICI Bank": 3.5,
-  "Axis Bank": 3.0,
-  "IDFC FIRST Bank": 7.0,
-  "IDFC First": 7.0,
-  "Kotak Mahindra Bank": 4.0,
-  "Kotak Mahindra": 4.0,
-  "IndusInd Bank": 4.5,
-  "RBL Bank": 6.0,
-  "Yes Bank": 5.0,
-  "Federal Bank": 3.0,
-  "Fi Money": 3.0,
-  "Jupiter": 3.0,
-  "AU Small Finance Bank": 7.25,
-  "Equitas Small Finance Bank": 7.0,
-  "Ujjivan Small Finance Bank": 7.5,
-  "Jana Small Finance Bank": 7.5,
-  "ESAF Small Finance Bank": 7.5,
-  "Suryoday Small Finance Bank": 7.0,
-  "Punjab National Bank": 2.7,
-  "Bank of Baroda": 2.75,
-  "Canara Bank": 2.9,
-  "Union Bank of India": 2.75,
-  "Indian Bank": 2.75,
-  "Bank of India": 2.75,
-  "UCO Bank": 2.75,
-  "Central Bank of India": 2.75,
-  "Indian Overseas Bank": 2.75,
-  "South Indian Bank": 3.0,
-  "Karnataka Bank": 3.0,
-  "DCB Bank": 3.25,
-  "City Union Bank": 3.0,
-  "Niyo": 5.0,
-  "Freo": 3.5,
-  "Airtel Payments Bank": 2.5,
-  "India Post Payments Bank": 2.0
+/**
+ * Frozen backward-compatibility map from pre-migration (df6529f) legacy numeric /banks/:id URLs
+ * (which were indexed in sitemap.xml as /banks/1 through /banks/32) to stable bankId slugs.
+ * IDs 33-35 never existed in df6529f and are intentionally omitted so they do not mis-redirect.
+ */
+export const LEGACY_NUMERIC_BANK_ID_MAP = {
+  "1": "sbi",
+  "2": "pnb",
+  "3": "bob",
+  "4": "canara",
+  "5": "union",
+  "6": "indian",
+  "7": "boi",
+  "8": "uco",
+  "9": "iob",
+  "10": "hdfc",
+  "11": "icici",
+  "12": "axis",
+  "13": "kotak",
+  "14": "idfc",
+  "15": "indusind",
+  "16": "yes",
+  "17": "federal",
+  "18": "rbl",
+  "19": "karnataka",
+  "20": "dcb",
+  "21": "au",
+  "22": "equitas",
+  "23": "ujjivan",
+  "24": "jana",
+  "25": "esaf",
+  "26": "suryoday",
+  "27": "fi",
+  "28": "jupiter",
+  "29": "niyo",
+  "30": "freo",
+  "31": "airtel",
+  "32": "ippb"
 };
 
-// Base trust scores by bank
-const BASE_TRUST_SCORES = {
-  "State Bank of India": 9.3,
-  "HDFC Bank": 9.4,
-  "ICICI Bank": 9.2,
-  "Axis Bank": 8.9,
-  "Kotak Mahindra Bank": 8.8,
-  "IDFC FIRST Bank": 9.1,
-  "IndusInd Bank": 8.7,
-  "Punjab National Bank": 8.6,
-  "Bank of Baroda": 8.7,
-  "Canara Bank": 8.5,
-  "Union Bank of India": 8.5,
-  "Indian Bank": 8.4,
-  "Bank of India": 8.4,
-  "Federal Bank": 8.6,
-  "RBL Bank": 8.5,
-  "Yes Bank": 8.4,
-  "AU Small Finance Bank": 8.6,
-  "Equitas Small Finance Bank": 8.3,
-  "Fi Money": 8.5,
-  "Jupiter": 8.4,
-  "Niyo": 8.4,
-  "Airtel Payments Bank": 8.2,
-  "India Post Payments Bank": 8.3
-};
+// Hardcoded BANK_INTEREST_RATES and BASE_TRUST_SCORES intentionally removed.
+// - Savings interest rates are derived strictly from savingsAccountsData.js (source of truth).
+// - Trust scores are returned as null / "Not verified" until a transparent, defensible methodology exists.
 
 // Bank Institution Profiles Metadata (Metadata dictionary with smart fallbacks)
 const BANK_INSTITUTION_METADATA = {
@@ -77,153 +54,286 @@ const BANK_INSTITUTION_METADATA = {
     headquarters: "Mumbai, Maharashtra",
     ownershipType: "Public Sector Bank",
     officialWebsite: "https://sbi.co.in",
-    atmNetwork: "65,000+ ATMs",
-    branches: "22,400+ Branches",
-    customers: "480M+ Customers",
-    customerRating: "4.5",
-    securityRating: "9.6",
-    digitalBankingScore: "9.1",
-    overviewHistory: "Founded as Imperial Bank of India in 1806 and reconstituted as SBI in 1955. SBI is India's largest and most trusted public sector financial institution.",
-    overviewCustomerBase: "Serves over 480 million customers across every corner of India, including rural, semi-urban, and international markets.",
-    overviewNetwork: "Maintains an unparalleled physical footprint with over 22,400 domestic branches and 65,000 ATMs across all Indian states.",
-    overviewDigital: "Operates YONO (You Only Need One), India's largest super-app platform handling over 80 million registered digital users.",
-    overviewReputation: "Recognized as a Systemically Important Bank (D-SIB) backed by government capital guarantees and high institutional trust."
+    overviewHistory: "Reconstituted as State Bank of India in 1955 (successor to Imperial Bank of India). Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official SBI annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official SBI annual report.",
+    overviewDigital: "Operates YONO digital banking platform; user counts pending verification from official disclosures.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on SBI's official website."
   },
   "HDFC Bank": {
     foundedYear: "1994",
     headquarters: "Mumbai, Maharashtra",
     ownershipType: "Private Sector Bank",
     officialWebsite: "https://www.hdfcbank.com",
-    atmNetwork: "20,500+ ATMs",
-    branches: "8,700+ Branches",
-    customers: "120M+ Customers",
-    customerRating: "4.7",
-    securityRating: "9.7",
-    digitalBankingScore: "9.5",
-    overviewHistory: "Incorporated in August 1994 as a pioneer private sector bank, HDFC Bank has grown into India's largest private market cap financial engine.",
-    overviewCustomerBase: "Catres to over 120 million retail, corporate, and wealth management customers with high-volume transaction reliability.",
-    overviewNetwork: "Expansive network of 8,700+ tech-enabled branches and 20,500+ ATMs across urban, suburban, and rural centers.",
-    overviewDigital: "Offers HDFC PayZapp and MobileBanking 2.0 with instant instant e-KYC, zero-touch card activation, and real-time fraud monitoring.",
-    overviewReputation: "Consistently rated AAA by CRISIL and CARE for financial stability, superior asset quality, and premier service benchmarks."
+    overviewHistory: "Incorporated in August 1994 as a private sector commercial bank in India. Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official HDFC Bank annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official HDFC Bank annual report.",
+    overviewDigital: "Offers digital and mobile banking services; verify exact features on HDFC Bank's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on HDFC Bank's official website."
   },
   "ICICI Bank": {
     foundedYear: "1994",
     headquarters: "Mumbai, Maharashtra",
     ownershipType: "Private Sector Bank",
     officialWebsite: "https://www.icicibank.com",
-    atmNetwork: "17,000+ ATMs",
-    branches: "6,400+ Branches",
-    customers: "90M+ Customers",
-    customerRating: "4.6",
-    securityRating: "9.5",
-    digitalBankingScore: "9.6",
-    overviewHistory: "Formed in 1994 as part of ICICI Group. ICICI Bank revolutionized retail internet banking and online merchant payments in India.",
-    overviewCustomerBase: "Powers financial services for over 90 million individual account holders, corporate partners, and global NRIs.",
-    overviewNetwork: "Connected through 6,400+ modern branches and 17,000+ ATMs featuring 24/7 deposit & withdrawal kiosks.",
-    overviewDigital: "iMobile Pay leads the industry in API integrations, instant digital debit cards, zero-balance salary accounts, and contactless pay.",
-    overviewReputation: "Voted India's best digital banking provider with robust cybersecurity and instant card controls."
+    overviewHistory: "Formed in 1994 as a private sector commercial bank in India. Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official ICICI Bank annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official ICICI Bank annual report.",
+    overviewDigital: "Operates iMobile Pay digital banking platform; verify exact features on ICICI Bank's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on ICICI Bank's official website."
   },
   "Axis Bank": {
     foundedYear: "1993",
     headquarters: "Mumbai, Maharashtra",
     ownershipType: "Private Sector Bank",
     officialWebsite: "https://www.axisbank.com",
-    atmNetwork: "15,800+ ATMs",
-    branches: "5,200+ Branches",
-    customers: "75M+ Customers",
-    customerRating: "4.5",
-    securityRating: "9.3",
-    digitalBankingScore: "9.3",
-    overviewHistory: "Established in 1993 as UTI Bank before rebranding to Axis Bank in 2007, pioneering elite lifestyle debit cards and priority banking.",
-    overviewCustomerBase: "Over 75 million retail account holders, salary professionals, and HNI wealth clients.",
-    overviewNetwork: "Extensive network spanning 5,200+ branches and 15,800+ automated teller machines nationwide.",
-    overviewDigital: "Features Axis Mobile, offering instant card lock/unlock, custom POS limits, and seamless UPI integration.",
-    overviewReputation: "Celebrated for high cashback card partnerships, Burgundy private banking perks, and premium lifestyle privileges."
+    overviewHistory: "Established in 1993 as UTI Bank and later renamed Axis Bank. Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official Axis Bank annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official Axis Bank annual report.",
+    overviewDigital: "Operates Axis Mobile digital banking platform; verify exact features on Axis Bank's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on Axis Bank's official website."
   },
   "Kotak Mahindra Bank": {
     foundedYear: "2003",
     headquarters: "Mumbai, Maharashtra",
     ownershipType: "Private Sector Bank",
     officialWebsite: "https://www.kotak.com",
-    atmNetwork: "3,200+ ATMs",
-    branches: "1,900+ Branches",
-    customers: "45M+ Customers",
-    customerRating: "4.4",
-    securityRating: "9.2",
-    digitalBankingScore: "9.4",
-    overviewHistory: "Converted from NBFC to a commercial bank in 2003, becoming India's fastest-growing private digital banking power.",
-    overviewCustomerBase: "Serves 45+ million account holders with zero-balance digital accounts and high-yield savings structures.",
-    overviewNetwork: "Compact high-efficiency network of 1,900+ branches supported by 3,200+ ATMs.",
-    overviewDigital: "Kotak 811 provides full video-KYC account opening in 5 minutes with immediate virtual debit card issuance.",
-    overviewReputation: "Known for high savings interest rates, transparent fee structures, and innovative 811 banking."
+    overviewHistory: "Received commercial banking license in 2003. Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official Kotak Mahindra Bank annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official Kotak Mahindra Bank annual report.",
+    overviewDigital: "Operates Kotak 811 and mobile banking services; verify exact features on Kotak's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on Kotak's official website."
   },
   "IDFC FIRST Bank": {
     foundedYear: "2015",
     headquarters: "Mumbai, Maharashtra",
     ownershipType: "Private Sector Bank",
     officialWebsite: "https://www.idfcfirstbank.com",
-    atmNetwork: "1,100+ ATMs",
-    branches: "850+ Branches",
-    customers: "25M+ Customers",
-    customerRating: "4.7",
-    securityRating: "9.4",
-    digitalBankingScore: "9.5",
-    overviewHistory: "Merged IDFC Bank and Capital First in 2018 to establish a customer-first banking model with zero hidden fees.",
-    overviewCustomerBase: "Growing rapidly with 25+ million customers attracted by ethical banking practices and monthly interest payouts.",
-    overviewNetwork: "Tech-focused network of 850+ branches and 1,100+ smart ATMs across major metros and tier-2 cities.",
-    overviewDigital: "IDFC FIRST Mobile app features zero fee transfers, zero forex markup options, and dynamic contactless controls.",
-    overviewReputation: "Highly rated for customer transparency, up to 7.0% p.a. savings yield, and lifetime free debit benefits."
+    overviewHistory: "Formed as IDFC Bank (2015) and merged with Capital First (2018). Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official IDFC FIRST Bank annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official IDFC FIRST Bank annual report.",
+    overviewDigital: "Offers mobile banking and digital card controls; verify exact features on IDFC FIRST Bank's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on IDFC FIRST Bank's official website."
   },
   "IndusInd Bank": {
     foundedYear: "1994",
     headquarters: "Mumbai, Maharashtra",
     ownershipType: "Private Sector Bank",
     officialWebsite: "https://www.indusind.com",
-    atmNetwork: "2,900+ ATMs",
-    branches: "2,600+ Branches",
-    customers: "38M+ Customers",
-    customerRating: "4.4",
-    securityRating: "9.1",
-    digitalBankingScore: "9.1",
-    overviewHistory: "Established in 1994 driven by NRI investments to deliver technology-driven commercial and retail banking services.",
-    overviewCustomerBase: "Serves 38+ million retail and institutional clients with specialized wealth and forex card offerings.",
-    overviewNetwork: "2,600+ branches and 2,900+ ATMs with customized video-banking assistance.",
-    overviewDigital: "INDIE by IndusInd Bank offers instant line of credit, custom debit card rewards, and zero forex options.",
-    overviewReputation: "Renowned for custom account numbers, BookMyShow BOGO movie deals, and signature reward cards."
+    overviewHistory: "Established in 1994 as a private sector commercial bank in India. Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official IndusInd Bank annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official IndusInd Bank annual report.",
+    overviewDigital: "Offers digital and mobile banking services; verify exact features on IndusInd Bank's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on IndusInd Bank's official website."
   },
   "Punjab National Bank": {
     foundedYear: "1894",
     headquarters: "New Delhi, Delhi",
     ownershipType: "Public Sector Bank",
     officialWebsite: "https://pnbindia.in",
-    atmNetwork: "13,000+ ATMs",
-    branches: "10,000+ Branches",
-    customers: "180M+ Customers",
-    customerRating: "4.2",
-    securityRating: "9.0",
-    digitalBankingScore: "8.6",
-    overviewHistory: "Founded in 1894 in Lahore by Lala Lajpat Rai. PNB is India's second-largest public sector bank.",
-    overviewCustomerBase: "Trusted by 180+ million citizens across northern and pan-Indian regions.",
-    overviewNetwork: "10,000+ branches and 13,000+ ATMs covering urban centers to deep rural sectors.",
-    overviewDigital: "PNB ONE app provides consolidated banking, RuPay debit management, and government subsidy access.",
-    overviewReputation: "Strong capital backing, low card annual fees, and widespread government scheme integration."
+    overviewHistory: "Founded in 1894; public sector commercial bank in India. Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official PNB annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official PNB annual report.",
+    overviewDigital: "Operates PNB ONE mobile banking app; verify exact features on PNB's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on PNB's official website."
   },
   "Bank of Baroda": {
     foundedYear: "1908",
     headquarters: "Vadodara, Gujarat",
     ownershipType: "Public Sector Bank",
     officialWebsite: "https://www.bankofbaroda.in",
-    atmNetwork: "11,500+ ATMs",
-    branches: "8,200+ Branches",
-    customers: "150M+ Customers",
-    customerRating: "4.3",
-    securityRating: "9.1",
-    digitalBankingScore: "8.9",
-    overviewHistory: "Established by Maharaja Sayajirao Gaekwad III in 1908, now India's third-largest public sector bank.",
-    overviewCustomerBase: "Over 150 million retail customers and international diaspora across 17 countries.",
-    overviewNetwork: "8,200+ domestic branches and 11,500+ ATMs.",
-    overviewDigital: "bob World app delivers 220+ digital services including instant RuPay debit card issuance and travel deals.",
-    overviewReputation: "High customer trust, extensive international branches, and competitive fee schedules."
+    overviewHistory: "Established in 1908; public sector commercial bank in India. Detailed branch, ATM, and customer counts pending verification from latest official annual report.",
+    overviewCustomerBase: "Customer count pending verification from official Bank of Baroda annual report.",
+    overviewNetwork: "Branch and ATM network totals pending verification from official Bank of Baroda annual report.",
+    overviewDigital: "Operates bob World digital banking platform; verify exact features on Bank of Baroda's official website.",
+    overviewReputation: "Verify current ratings, regulatory disclosures, and fee schedules directly on Bank of Baroda's official website."
+  },
+  // Additional researched baseline facts (branch/ATM/customer counts & ratings intentionally left unverified)
+  "Canara Bank": {
+    foundedYear: "1906",
+    headquarters: "Bengaluru, Karnataka",
+    ownershipType: "Public Sector Bank",
+    officialWebsite: "https://www.canarabank.bank.in",
+    overviewHistory: "Founded in 1906; one of India's major public sector banks. Detailed branch, ATM, and customer counts pending verification from latest annual report."
+  },
+  "Union Bank of India": {
+    foundedYear: "1919",
+    headquarters: "Mumbai, Maharashtra",
+    ownershipType: "Public Sector Bank",
+    officialWebsite: "https://www.unionbankofindia.co.in",
+    overviewHistory: "Founded in 1919; public sector commercial bank in India. Detailed network and customer counts pending verification from official disclosures."
+  },
+  "Indian Bank": {
+    foundedYear: "1907",
+    headquarters: "Chennai, Tamil Nadu",
+    ownershipType: "Public Sector Bank",
+    officialWebsite: "https://www.indianbank.in",
+    overviewHistory: "Founded in 1907; public sector bank headquartered in Chennai. Detailed network and customer counts pending verification from official disclosures."
+  },
+  "Bank of India": {
+    foundedYear: "1906",
+    headquarters: "Mumbai, Maharashtra",
+    ownershipType: "Public Sector Bank",
+    officialWebsite: "https://www.bankofindia.co.in",
+    overviewHistory: "Founded in 1906; public sector bank headquartered in Mumbai. Detailed network and customer counts pending verification from official disclosures."
+  },
+  "UCO Bank": {
+    foundedYear: "1943",
+    headquarters: "Kolkata, West Bengal",
+    ownershipType: "Public Sector Bank",
+    officialWebsite: "https://www.ucobank.com",
+    overviewHistory: "Founded in 1943; public sector bank headquartered in Kolkata. Detailed network and customer counts pending verification from official disclosures."
+  },
+  "Indian Overseas Bank": {
+    foundedYear: "1937",
+    headquarters: "Chennai, Tamil Nadu",
+    ownershipType: "Public Sector Bank",
+    officialWebsite: "https://www.iob.in",
+    overviewHistory: "Founded in 1937; public sector bank headquartered in Chennai. Detailed network and customer counts pending verification from official disclosures."
+  },
+  "Central Bank of India": {
+    foundedYear: "1911",
+    headquarters: "Mumbai, Maharashtra",
+    ownershipType: "Public Sector Bank",
+    officialWebsite: "https://www.centralbankofindia.co.in",
+    overviewHistory: "Founded in 1911; public sector bank headquartered in Mumbai. Detailed network and customer counts pending verification from official disclosures."
+  },
+  "Yes Bank": {
+    foundedYear: "2003",
+    headquarters: "Mumbai, Maharashtra",
+    ownershipType: "Private Sector Bank",
+    officialWebsite: "https://www.yesbank.in",
+    overviewHistory: "Founded in 2003 (commenced operations in 2004); private sector bank headquartered in Mumbai. Detailed network and customer counts pending verification."
+  },
+  "Federal Bank": {
+    foundedYear: "1931",
+    headquarters: "Aluva, Kochi, Kerala",
+    ownershipType: "Private Sector Bank",
+    officialWebsite: "https://www.federalbank.co.in",
+    overviewHistory: "Incorporated in 1931; private sector bank headquartered in Aluva, Kerala. Detailed network and customer counts pending verification."
+  },
+  "RBL Bank": {
+    foundedYear: "1943",
+    headquarters: "Mumbai, Maharashtra",
+    ownershipType: "Private Sector Bank",
+    officialWebsite: "https://www.rblbank.com",
+    overviewHistory: "Established in 1943 (formerly Ratnakar Bank); private sector bank headquartered in Mumbai. Detailed network and customer counts pending verification."
+  },
+  "Karnataka Bank": {
+    foundedYear: "1924",
+    headquarters: "Mangaluru, Karnataka",
+    ownershipType: "Private Sector Bank",
+    officialWebsite: "https://karnatakabank.com",
+    overviewHistory: "Incorporated in 1924; private sector bank headquartered in Mangaluru, Karnataka. Detailed network and customer counts pending verification."
+  },
+  "DCB Bank": {
+    foundedYear: "1930s (commercial license: 1995)",
+    headquarters: "Mumbai, Maharashtra",
+    ownershipType: "Private Sector Bank",
+    officialWebsite: "https://www.dcbbank.com",
+    overviewHistory: "Evolved from early cooperative credit societies; received commercial banking license in 1995. Detailed network and customer counts pending verification."
+  },
+  "South Indian Bank": {
+    foundedYear: "1929",
+    headquarters: "Thrissur, Kerala",
+    ownershipType: "Private Sector Bank",
+    officialWebsite: "https://www.southindianbank.com",
+    overviewHistory: "Registered in 1929; private sector bank headquartered in Thrissur, Kerala. Detailed network and customer counts pending verification."
+  },
+  "City Union Bank": {
+    foundedYear: "1904",
+    headquarters: "Kumbakonam, Tamil Nadu",
+    ownershipType: "Private Sector Bank",
+    officialWebsite: "https://www.cityunionbank.com",
+    overviewHistory: "Incorporated in 1904 (originally Kumbakonam Bank Ltd.); private sector bank headquartered in Kumbakonam, Tamil Nadu. Detailed network and customer counts pending verification."
+  },
+  "AU Small Finance Bank": {
+    foundedYear: "1996 (SFB ops: 2017)",
+    headquarters: "Jaipur, Rajasthan",
+    ownershipType: "Small Finance Bank",
+    officialWebsite: "https://www.aubank.in",
+    overviewHistory: "Founded in 1996 as AU Financiers; commenced Small Finance Bank operations in April 2017. Detailed network and customer counts pending verification."
+  },
+  "Equitas Small Finance Bank": {
+    foundedYear: "1993 (SFB ops: 2016)",
+    headquarters: "Chennai, Tamil Nadu",
+    ownershipType: "Small Finance Bank",
+    officialWebsite: "https://www.equitasbank.com",
+    overviewHistory: "Incorporated in 1993; commenced Small Finance Bank operations in September 2016. Detailed network and customer counts pending verification."
+  },
+  "Ujjivan Small Finance Bank": {
+    foundedYear: "2005 (SFB ops: 2017)",
+    headquarters: "Bengaluru, Karnataka",
+    ownershipType: "Small Finance Bank",
+    officialWebsite: "https://www.ujjivansfb.in",
+    overviewHistory: "Started in 2005 as an NBFC-MFI; commenced Small Finance Bank operations in February 2017. Detailed network and customer counts pending verification."
+  },
+  "Jana Small Finance Bank": {
+    foundedYear: "2006 (SFB ops: 2018)",
+    headquarters: "Bengaluru, Karnataka",
+    ownershipType: "Small Finance Bank",
+    officialWebsite: "https://www.janabank.com",
+    overviewHistory: "Founded in 2006 (formerly Janalakshmi Financial Services); commenced Small Finance Bank operations in March 2018. Detailed network and customer counts pending verification."
+  },
+  "ESAF Small Finance Bank": {
+    foundedYear: "1992 (SFB ops: 2017)",
+    headquarters: "Thrissur, Kerala",
+    ownershipType: "Small Finance Bank",
+    officialWebsite: "https://www.esafbank.com",
+    overviewHistory: "Originated in 1992; commenced Small Finance Bank operations in March 2017. Detailed network and customer counts pending verification."
+  },
+  "Suryoday Small Finance Bank": {
+    foundedYear: "2008 (SFB ops: 2017)",
+    headquarters: "Navi Mumbai, Maharashtra",
+    ownershipType: "Small Finance Bank",
+    officialWebsite: "https://www.suryodaybank.com",
+    overviewHistory: "Incorporated in 2008; commenced Small Finance Bank operations in January 2017. Detailed network and customer counts pending verification."
+  },
+  "Airtel Payments Bank": {
+    foundedYear: "2016",
+    headquarters: "New Delhi, Delhi",
+    ownershipType: "Payments Bank",
+    officialWebsite: "https://www.airtel.in/bank",
+    overviewHistory: "Founded in 2016; independent RBI-licensed Scheduled Payments Bank (scheduled status granted January 2022). Detailed metrics pending verification."
+  },
+  "India Post Payments Bank": {
+    foundedYear: "2017",
+    headquarters: "New Delhi, Delhi",
+    ownershipType: "Payments Bank",
+    officialWebsite: "https://www.ippbonline.com",
+    overviewHistory: "Launched in 2017; wholly owned by the Government of India under the Department of Posts, operating under an RBI Payments Bank license."
+  },
+  "Fi Money": {
+    foundedYear: "2019",
+    headquarters: "Bengaluru, Karnataka",
+    ownershipType: "Digital / Fintech (Not a Licensed Bank)",
+    officialWebsite: "https://fi.money",
+    partnerBanks: "Federal Bank",
+    overviewHistory: "Founded in 2019. Fi Money is a fintech platform — NOT an RBI-licensed bank. Savings accounts and cards are hosted through partner bank Federal Bank."
+  },
+  "Jupiter": {
+    foundedYear: "2019",
+    headquarters: "Mumbai, Maharashtra",
+    ownershipType: "Digital / Fintech (Not a Licensed Bank)",
+    officialWebsite: "https://jupiter.money",
+    partnerBanks: "Federal Bank",
+    overviewHistory: "Founded in 2019. Jupiter is a fintech platform — NOT an RBI-licensed bank. Digital savings accounts are hosted through partner bank Federal Bank."
+  },
+  "Niyo": {
+    foundedYear: "2015",
+    headquarters: "Bengaluru, Karnataka",
+    ownershipType: "Digital / Fintech (Not a Licensed Bank)",
+    officialWebsite: "https://niyo.co",
+    partnerBanks: "SBM Bank India, DCB Bank, Yes Bank",
+    overviewHistory: "Founded in 2015. Niyo is a fintech platform — NOT an RBI-licensed bank. Accounts and cards are issued by RBI-regulated partner banks (SBM Bank India, DCB Bank, Yes Bank)."
+  },
+  "Freo": {
+    foundedYear: "2015",
+    headquarters: "Bengaluru, Karnataka",
+    ownershipType: "Digital / Fintech (Not a Licensed Bank)",
+    officialWebsite: "https://freo.money",
+    partnerBanks: "Multiple RBI-regulated bank/NBFC partners",
+    overviewHistory: "Founded in 2015. Freo is a credit-led fintech platform — NOT an RBI-licensed bank. Products are issued through RBI-regulated partner banks and NBFCs."
   }
 };
 
@@ -244,12 +354,15 @@ export function canonicalBankName(rawName = "") {
   if (lower.includes("indusind")) return "IndusInd Bank";
   if (lower.includes("punjab national") || lower === "pnb") return "Punjab National Bank";
   if (lower.includes("bank of baroda") || lower === "bob") return "Bank of Baroda";
+  // Check more specific bank names BEFORE shorter substrings that would falsely match them!
+  if (lower.includes("city union")) return "City Union Bank";
+  if (lower.includes("south indian")) return "South Indian Bank";
+  if (lower.includes("central bank")) return "Central Bank of India";
   if (lower.includes("union bank")) return "Union Bank of India";
   if (lower.includes("canara")) return "Canara Bank";
-  if (lower.includes("indian bank") && !lower.includes("overseas")) return "Indian Bank";
   if (lower.includes("indian overseas")) return "Indian Overseas Bank";
+  if (lower.includes("indian bank")) return "Indian Bank";
   if (lower.includes("bank of india") && !lower.includes("state")) return "Bank of India";
-  if (lower.includes("central bank")) return "Central Bank of India";
   if (lower.includes("uco bank")) return "UCO Bank";
   if (lower.includes("federal")) return "Federal Bank";
   if (lower.includes("rbl")) return "RBL Bank";
@@ -260,10 +373,8 @@ export function canonicalBankName(rawName = "") {
   if (lower.includes("jana small")) return "Jana Small Finance Bank";
   if (lower.includes("esaf")) return "ESAF Small Finance Bank";
   if (lower.includes("suryoday")) return "Suryoday Small Finance Bank";
-  if (lower.includes("south indian")) return "South Indian Bank";
   if (lower.includes("karnataka")) return "Karnataka Bank";
   if (lower.includes("dcb bank")) return "DCB Bank";
-  if (lower.includes("city union")) return "City Union Bank";
   if (lower.includes("fi money") || lower === "fi") return "Fi Money";
   if (lower.includes("jupiter")) return "Jupiter";
   if (lower.includes("niyo")) return "Niyo";
@@ -355,23 +466,28 @@ function deriveTop3Benefits(cards = []) {
 }
 
 /**
- * Calculates dynamic Trust Index (out of 10.0) for a bank based on its cards
+ * Option B: Returns null until a transparent, defensible trust scoring methodology
+ * and supporting sources exist.
  */
-function calculateTrustIndex(bankName, cards = []) {
-  if (BASE_TRUST_SCORES[bankName]) {
-    return BASE_TRUST_SCORES[bankName];
-  }
+function calculateTrustIndex() {
+  return null;
+}
 
-  const ratings = cards.map(c => typeof c.rating === 'number' ? c.rating : 4.0).filter(r => r > 0);
-  const avgRating = ratings.length > 0 ? (ratings.reduce((a, b) => a + b, 0) / ratings.length) : 4.2;
-
-  let score = 7.0 + (avgRating * 0.44);
-  if (cards.length >= 4) score += 0.2;
-  if (cards.some(c => c.loungeAccess && !String(c.loungeAccess).toLowerCase().includes("not available"))) score += 0.2;
-  if (cards.some(c => c.insurance && !String(c.insurance).toLowerCase().includes("not available"))) score += 0.1;
-
-  score = Math.min(9.6, Math.max(8.0, score));
-  return Math.round(score * 10) / 10;
+/**
+ * Derives savings account interest rate strictly from savingsAccountsData (source of truth).
+ * Returns max numeric interest rate for the bank, or null if no reliable account data exists.
+ */
+function getDerivedSavingsInterestRate(bankName, savingsList = defaultSavingsAccounts) {
+  const canonical = canonicalBankName(bankName);
+  const matching = (savingsList || []).filter(s => {
+    const sBank = canonicalBankName(s.bank || s.bank_name || s.bankId || "");
+    return sBank.toLowerCase() === canonical.toLowerCase();
+  });
+  const rates = matching
+    .map(s => (typeof s.interestRateValue === 'number' && !isNaN(s.interestRateValue) ? s.interestRateValue : null))
+    .filter(v => v !== null && v > 0);
+  if (rates.length === 0) return null;
+  return Math.max(...rates);
 }
 
 /**
@@ -413,7 +529,6 @@ function generateBankBadges(bankName, cards = []) {
   if (hasTravel) badges.push({ text: "Travel Friendly", icon: "✈", bg: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20" });
   if (hasRewards) badges.push({ text: "Best Rewards", icon: "🎁", bg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20" });
   if (hasPremium) badges.push({ text: "Premium", icon: "🏆", bg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20" });
-  if (trustScore >= 9.0) badges.push({ text: "Secure Banking", icon: "🛡", bg: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20" });
   if (cards.length >= 4 || bankName.includes("SBI") || bankName.includes("HDFC") || bankName.includes("ICICI") || bankName.includes("Axis")) {
     badges.push({ text: "Popular", icon: "🔥", bg: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20" });
   }
@@ -561,11 +676,55 @@ export function getBankBrandTheme(rawName = "") {
 }
 
 import { savingsAccounts as defaultSavingsAccounts } from '../data/mockSavingsAccounts.js';
+import { currentAccounts as defaultCurrentAccounts } from '../data/currentAccounts/index.js';
+
+/**
+ * Resolves verified bank ownership category accurately without misclassification.
+ */
+export function getBankOwnershipType(bankName = "") {
+  const canonical = canonicalBankName(bankName);
+  const meta = BANK_INSTITUTION_METADATA[canonical];
+  if (meta?.ownershipType) return meta.ownershipType;
+
+  const lower = canonical.toLowerCase();
+  if (
+    lower.includes("state bank") ||
+    lower === "sbi" ||
+    lower.includes("punjab national") ||
+    lower.includes("punjab & sind") ||
+    lower.includes("bank of baroda") ||
+    lower.includes("canara") ||
+    lower.includes("union bank") ||
+    lower.includes("indian bank") ||
+    lower.includes("indian overseas") ||
+    lower.includes("bank of india") ||
+    lower.includes("central bank") ||
+    lower.includes("uco bank") ||
+    lower.includes("bank of maharashtra")
+  ) {
+    return "Public Sector Bank";
+  }
+  if (lower.includes("small finance")) {
+    return "Small Finance Bank";
+  }
+  if (lower.includes("payments bank")) {
+    return "Payments Bank";
+  }
+  if (
+    lower.includes("fi money") ||
+    lower.includes("jupiter") ||
+    lower.includes("niyo") ||
+    lower.includes("freo")
+  ) {
+    return "Digital / Fintech (Not a Licensed Bank)";
+  }
+  return "Private Sector Bank";
+}
 
 /**
  * Main Dynamic Generator: Reads card dataset and automatically generates deduplicated covered banks array.
  */
-export function getCoveredBanksDirectory(customCardsList = null, customSavingsList = null) {
+export function getCoveredBanksDirectory(customCardsList = null, customSavingsList = null, customCurrentList = null) {
   const sourceCards = (customCardsList && customCardsList.length > 0) 
     ? customCardsList 
     : (dcardDebitCardsRaw || []);
@@ -574,9 +733,14 @@ export function getCoveredBanksDirectory(customCardsList = null, customSavingsLi
     ? customSavingsList
     : (defaultSavingsAccounts || []);
 
+  const sourceCurrent = (customCurrentList && customCurrentList.length > 0)
+    ? customCurrentList
+    : (defaultCurrentAccounts || []);
+
   const bankGroups = new Map();
 
   sourceCards.forEach(rawCard => {
+    if (isLegacyAliasCard(rawCard)) return;
     const rawBank = rawCard.bank || rawCard.bankName || rawCard.name || "";
     if (!rawBank) return;
 
@@ -598,11 +762,21 @@ export function getCoveredBanksDirectory(customCardsList = null, customSavingsLi
     });
     const accountCount = bankAccounts.length;
 
+    const bankCurrentAccounts = sourceCurrent.filter(c => {
+      const cBank = canonicalBankName(c.bankName || c.bank || c.bank_id || "");
+      return cBank.toLowerCase() === bankName.toLowerCase();
+    });
+    const currentAccountCount = bankCurrentAccounts.length;
+
     const features = deriveTop3Benefits(cards);
-    const trustScore = calculateTrustIndex(bankName, cards);
-    const interest = BANK_INTEREST_RATES[bankName] || (bankName.includes("Small Finance") ? 7.0 : 3.0);
+    const trustScore = null;
+    const interest = getDerivedSavingsInterestRate(bankName, sourceSavings);
     const badges = generateBankBadges(bankName, cards);
     const brandTheme = getBankBrandTheme(bankName);
+    const ownershipType = getBankOwnershipType(bankName);
+    const meta = BANK_INSTITUTION_METADATA[bankName] || {};
+    const verifiedCardUrl = cards.find(c => c.officialWebsite && String(c.officialWebsite).startsWith('http'))?.officialWebsite || null;
+    const officialWebsite = meta.officialWebsite || verifiedCardUrl || null;
 
     let logoText = bankName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
     if (bankName.includes("SBI") || bankName.includes("State Bank")) logoText = "SBI";
@@ -612,17 +786,24 @@ export function getCoveredBanksDirectory(customCardsList = null, customSavingsLi
     if (bankName.includes("Kotak")) logoText = "KOTAK";
     if (bankName.includes("IDFC")) logoText = "IDFC";
     if (bankName.includes("IndusInd")) logoText = "INDUS";
-    if (bankName.includes("Punjab")) logoText = "PNB";
+    if (bankName.includes("Punjab National")) logoText = "PNB";
     if (bankName.includes("Baroda")) logoText = "BOB";
     if (bankName.includes("Canara")) logoText = "CNRA";
     if (bankName.includes("Union")) logoText = "UBI";
 
+    const stableBankId = normalizeBankId(bankName) || bankName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
     coveredBanks.push({
       id: idCounter++,
+      bankId: stableBankId,
       name: bankName,
       logoText,
+      ownershipType,
+      officialWebsite,
+      isMetadataVerified: Boolean(meta.officialWebsite),
       cardCount,
       accountCount,
+      currentAccountCount,
       features,
       trustScore,
       interest,
@@ -637,63 +818,48 @@ export function getCoveredBanksDirectory(customCardsList = null, customSavingsLi
 }
 
 /**
- * Returns full enriched Institutional Bank Profile details for ANY bank dynamically
+ * Returns full enriched Institutional Bank Profile details for ANY bank dynamically.
+ * Avoids fabricating unverified founded years, HQ locations, branch counts, or scores.
  */
 export function getInstitutionalProfileForBank(bankName, cardsForBank = []) {
-  const meta = BANK_INSTITUTION_METADATA[bankName] || {};
   const canonicalName = canonicalBankName(bankName);
+  const meta = BANK_INSTITUTION_METADATA[canonicalName] || {};
+  const isMetadataVerified = Boolean(meta.officialWebsite);
   
-  // Calculate average rating of bank's cards
+  // Calculate average rating strictly from available card ratings
   const normalizedCards = cardsForBank.map(c => normalizeCard(c));
-  const ratings = normalizedCards.map(c => c.rating || 4.0).filter(r => r > 0);
+  const ratings = normalizedCards.map(c => typeof c.rating === 'number' ? c.rating : null).filter(r => r !== null && r > 0);
   const avgRatingNum = ratings.length > 0 
     ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) 
-    : "4.5";
+    : null;
 
-  const trustScoreNum = calculateTrustIndex(canonicalName, cardsForBank);
-  const interestRate = BANK_INTEREST_RATES[canonicalName] || (canonicalName.includes("Small Finance") ? 7.0 : 3.0);
+  const trustScoreNum = null;
+  const interestRate = getDerivedSavingsInterestRate(canonicalName, defaultSavingsAccounts);
+  const ownershipType = getBankOwnershipType(canonicalName);
 
-  // Derive ownership type
-  let ownershipType = meta.ownershipType;
-  if (!ownershipType) {
-    const lower = canonicalName.toLowerCase();
-    if (lower.includes("sbi") || lower.includes("state bank") || lower.includes("punjab") || lower.includes("baroda") || lower.includes("canara") || lower.includes("union") || lower.includes("indian bank") || lower.includes("central bank") || lower.includes("uco")) {
-      ownershipType = "Public Sector Bank";
-    } else if (lower.includes("small finance")) {
-      ownershipType = "Small Finance Bank";
-    } else if (lower.includes("payments") || lower.includes("fi money") || lower.includes("jupiter") || lower.includes("niyo") || lower.includes("freo")) {
-      ownershipType = "Payments Bank / Fintech";
-    } else {
-      ownershipType = "Private Sector Bank";
-    }
+  // Derive website strictly from verified metadata or product records
+  let officialWebsite = meta.officialWebsite || null;
+  if (!officialWebsite && normalizedCards.length > 0) {
+    const validCard = normalizedCards.find(c => c.officialWebsite && String(c.officialWebsite).startsWith('http'));
+    if (validCard) officialWebsite = validCard.officialWebsite;
   }
 
-  // Derive website
-  let officialWebsite = meta.officialWebsite;
-  if (!officialWebsite && normalizedCards.length > 0 && normalizedCards[0].officialWebsite) {
-    officialWebsite = normalizedCards[0].officialWebsite;
-  }
-  if (!officialWebsite) {
-    const domain = canonicalName.toLowerCase().replace(/[^a-z]/g, "");
-    officialWebsite = `https://www.${domain}.com`;
-  }
-
-  // Derive key strengths
+  // Derive key strengths grounded in actual bank products when metadata isn't curated
   const keyStrengths = [
-    { title: "Cashback Programs", desc: "Offers structured cashback on bill payments & e-commerce" },
-    { title: "Airport Lounge", desc: "Quarterly complimentary lounge passes on platinum tiers" },
-    { title: "Premium Debit Cards", desc: "Multiple variants tailored for lifestyle & high spenders" },
-    { title: "Strong Mobile Banking", desc: "High-rated digital app with instant card management" },
-    { title: "UPI Experience", desc: "Fast UPI integration with zero-friction QR payments" },
-    { title: "International Acceptance", desc: "Global Visa & Mastercard acceptance with insurance" }
+    { title: "Cashback Programs", desc: "Structured cashback or offers where specified on eligible card variants" },
+    { title: "Airport Lounge", desc: "Lounge access available on select platinum/signature variants (subject to spend criteria)" },
+    { title: "Debit Card Variants", desc: `${normalizedCards.length} debit card variant${normalizedCards.length === 1 ? '' : 's'} currently indexed on D.Card` },
+    { title: "Digital Banking", desc: "Online/mobile card controls — verify exact app features on official bank portal" },
+    { title: "UPI & Payments", desc: "Standard Indian digital payments compatibility (UPI/IMPS/NEFT)" },
+    { title: "Official Source Linked", desc: officialWebsite ? "Links directly to the bank's official portal for latest T&Cs" : "Official portal URL pending verification" }
   ];
 
   // Derive considerations
   const considerations = [
-    "Minimum Monthly Average Balance (MAB) requirements apply",
-    "Annual maintenance charges on premium card variants",
-    "Lounge access subject to quarterly minimum spend limits",
-    "Reissuance and replacement fee schedules apply for physical cards"
+    "Minimum Monthly Average Balance (MAB) requirements vary by account variant",
+    "Annual maintenance charges apply on select card variants",
+    "Lounge access may be subject to quarterly minimum spend limits",
+    "Always verify latest fees and eligibility on the official bank website"
   ];
 
   // Derive best for categories
@@ -703,30 +869,32 @@ export function getInstitutionalProfileForBank(bankName, cardsForBank = []) {
 
   return {
     bankName: canonicalName,
-    foundedYear: meta.foundedYear || "1994",
-    headquarters: meta.headquarters || "Mumbai, Maharashtra",
+    foundedYear: meta.foundedYear || "Not verified",
+    headquarters: meta.headquarters || "Not verified",
     ownershipType,
+    partnerBanks: meta.partnerBanks || null,
     officialWebsite,
-    trustScore: `${trustScoreNum}/10`,
-    trustScoreNum,
-    customerRating: `${meta.customerRating || avgRatingNum}/5.0`,
-    securityRating: `${meta.securityRating || '9.5'}/10`,
-    digitalBankingScore: `${meta.digitalBankingScore || '9.3'}/10`,
-    overviewHistory: meta.overviewHistory || `${canonicalName} is one of India's premier financial institutions offering comprehensive retail and corporate banking services.`,
-    overviewCustomerBase: meta.overviewCustomerBase || `Serves millions of individual account holders across urban, suburban, and international markets.`,
-    overviewNetwork: meta.overviewNetwork || meta.atmNetwork ? `Operates an extensive nationwide banking network featuring ${meta.branches || 'thousands of branches'} and ${meta.atmNetwork || 'ATMs'}.` : `Extensive pan-India banking network.`,
-    overviewDigital: meta.overviewDigital || `Provides industry-leading digital mobile banking app with instant debit card controls.`,
-    overviewReputation: meta.overviewReputation || `Highly rated for financial stability, transparent fee schedules, and security standards.`,
+    isMetadataVerified,
+    trustScore: "Not verified",
+    trustScoreNum: null,
+    customerRating: meta.customerRating ? `${meta.customerRating}/5.0` : (avgRatingNum ? `${avgRatingNum}/5.0` : "Not verified"),
+    securityRating: meta.securityRating ? `${meta.securityRating}/10` : "Not verified",
+    digitalBankingScore: meta.digitalBankingScore ? `${meta.digitalBankingScore}/10` : "Not verified",
+    overviewHistory: meta.overviewHistory || `${canonicalName} is categorized as a ${ownershipType} in D.Card's directory. Detailed institutional history has not yet been independently verified.`,
+    overviewCustomerBase: meta.overviewCustomerBase || `Customer count and branch metrics for ${canonicalName} are pending verification from official disclosures.`,
+    overviewNetwork: meta.overviewNetwork || (meta.atmNetwork ? `Operates ${meta.branches || 'branches'} and ${meta.atmNetwork}.` : `Branch and ATM network totals for ${canonicalName} are not yet verified.`),
+    overviewDigital: meta.overviewDigital || `Check the official ${canonicalName} portal for verified mobile banking and digital card features.`,
+    overviewReputation: meta.overviewReputation || `Verify current ratings, regulatory disclosures, and fee schedules directly on the bank's official website.`,
     keyStrengths,
     considerations,
     bestForBadges,
     stats: {
-      cardsAvailable: normalizedCards.length || 5,
-      avgRating: `${avgRatingNum}/5.0`,
-      interestRate: `${interestRate}% p.a.`,
-      atmNetwork: meta.atmNetwork || "15,000+ ATMs",
-      branches: meta.branches || "5,000+ Branches",
-      customers: meta.customers || "50M+ Customers"
+      cardsAvailable: normalizedCards.length,
+      avgRating: avgRatingNum ? `${avgRatingNum}/5.0` : "Not rated",
+      interestRate: interestRate !== null ? `${interestRate}% p.a.` : "Not verified",
+      atmNetwork: meta.atmNetwork || "Not verified",
+      branches: meta.branches || "Not verified",
+      customers: meta.customers || "Not verified"
     },
     brandTheme: getBankBrandTheme(canonicalName),
     popularCards: normalizedCards.slice(0, 4)

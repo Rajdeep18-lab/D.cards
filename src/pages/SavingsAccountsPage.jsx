@@ -299,7 +299,7 @@ function matchesDebitCardFilter(acc, cardFilter) {
   return false;
 }
 
-function SavingsAccountsPage({ onSelectDebitCard }) {
+function SavingsAccountsPage({ onSelectDebitCard, compareQueue: externalCompareQueue, setCompareQueue: externalSetCompareQueue }) {
   const { selectedLocation } = useAppLocation();
   const { language, isHindi, t } = useLanguage();
 
@@ -350,9 +350,11 @@ function SavingsAccountsPage({ onSelectDebitCard }) {
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
-  // Modal & Comparison States
+  // Modal & Comparison States (syncs with App-level queue when provided)
   const [selectedAccount, setSelectedAccount] = useState(null);
-  const [compareQueue, setCompareQueue] = useState([]);
+  const [localCompareQueue, setLocalCompareQueue] = useState([]);
+  const compareQueue = externalCompareQueue ?? localCompareQueue;
+  const setCompareQueue = externalSetCompareQueue ?? setLocalCompareQueue;
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
 
   useEffect(() => {

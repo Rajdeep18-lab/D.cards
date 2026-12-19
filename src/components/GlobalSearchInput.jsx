@@ -124,90 +124,152 @@ function GlobalSearchInput({ query = '', setQuery = () => {}, onSearchSubmit = n
   // Covered Banks dataset
   const coveredBanks = useMemo(() => getCoveredBanksDirectory(), []);
 
-  // Relevance Scoring & Categorized Filtering Algorithm
+  // Relevance Scoring & Categorized Filtering Algorithm (supports multi-term & bank alias matching)
   const searchResults = useMemo(() => {
     const q = debouncedTerm.trim().toLowerCase();
     if (!q) return { banks: [], cards: [], accounts: [], currentAccounts: [] };
 
-    // 1. Filter Banks
+    const terms = q.split(/\s+/).filter(Boolean);
+    const expandAlias = (term) => {
+      if (term === 'sbi') return ['sbi', 'state bank of india'];
+      if (term === 'bob') return ['bob', 'bank of baroda', 'baroda'];
+      if (term === 'pnb') return ['pnb', 'punjab national bank'];
+      if (term === 'boi') return ['boi', 'bank of india'];
+      if (term === 'iob') return ['iob', 'indian overseas bank'];
+      if (term === 'ubi') return ['ubi', 'union bank of india'];
+      if (term === 'ippb') return ['ippb', 'india post payments bank'];
+      if (term === 'sfb') return ['sfb', 'small finance bank'];
+      return [term];
+    };
+    const matchesAllTerms = (haystack) =>
+      terms.every(term => expandAlias(term).some(alias => haystack.includes(alias)));
+
+    // 1. Filter Banks (name, category, top features, canonical aliases)
+    const seenBankKeys = new Set();
     const matchedBanks = coveredBanks.map(b => {
       const bName = String(b?.name || '').toLowerCase();
-      let score = 0;
+      const bCat = String(b?.ownershipType || '').toLowerCase();
+      const bFeatures = Array.isArray(b?.features) ? b.features.join(' ').toLowerCase() : '';
+      const haystack = `${bName} ${bCat} ${bFeatures} ${canonicalBankName(b?.name || '').toLowerCase()}`;
+      if (!matchesAllTerms(haystack)) return { item: b, score: 0 };
+
+      let score = 40;
       if (bName === q) score += 100;
       else if (bName.startsWith(q)) score += 80;
       else if (bName.includes(q)) score += 60;
+      else if (expandAlias(q).some(alias => bName.includes(alias))) score += 70;
+      if (bCat.includes(q)) score += 25;
       return { item: b, score };
-    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 4);
+    }).filter(x => {
+      if (x.score <= 0) return false;
+      const key = canonicalBankName(x.item?.name || '').toLowerCase();
+      if (seenBankKeys.has(key)) return false;
+      seenBankKeys.add(key);
+      return true;
+    }).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 5);
 
-    // 2. Filter Debit Cards
+    // 2. Filter Debit Cards (multi-term, alias-aware, deduplicated)
+    const seenCardKeys = new Set();
     const matchedCards = debitCards.map(c => {
       const name = String(c?.cardName || c?.name || '').toLowerCase();
       const bank = String(c?.bank || c?.bankName || '').toLowerCase();
+      const cBank = canonicalBankName(c?.bank || c?.bankName || '').toLowerCase();
       const network = String(c?.network || '').toLowerCase();
-      const cat = String(c?.category || '').toLowerCase();
-      const lounge = String(c?.loungeAccess || '').toLowerCase();
+      const cat = String(c?.category || c?.cardVariant || '').toLowerCase();
+      const lounge = String(c?.loungeAccess || c?.lounge_access || '').toLowerCase();
       const benefits = String(c?.benefits || '').toLowerCase();
+      const featuresStr = Array.isArray(c?.features) ? c.features.join(' ').toLowerCase() : '';
+      const haystack = `${name} ${bank} ${cBank} ${network} ${cat} ${lounge} ${benefits} ${featuresStr}`;
+      if (!matchesAllTerms(haystack)) return { item: c, score: 0 };
 
-      let score = 0;
+      let score = 30;
       if (name === q) score += 100;
       else if (name.startsWith(q)) score += 80;
-      else if (name.includes(q) || bank.includes(q)) score += 60;
+      else if (name.includes(q)) score += 60;
+      else if (bank.includes(q) || cBank.includes(q)) score += 50;
 
-      if (q.includes("rupay") && (network.includes("rupay") || name.includes("rupay"))) score += 50;
-      if (q.includes("visa") && (network.includes("visa") || name.includes("visa"))) score += 50;
-      if (q.includes("lounge") && (lounge.includes("lounge") || lounge.includes("yes"))) score += 50;
-      if (q.includes("international") && c?.international) score += 50;
-      if (q.includes("zero fee") && (c?.annualFee === 0 || String(c?.annualFee || '').toLowerCase().includes("free"))) score += 50;
-      if (benefits.includes(q) || cat.includes(q)) score += 30;
+      if (q.includes("rupay") && (network.includes("rupay") || name.includes("rupay"))) score += 40;
+      if (q.includes("visa") && (network.includes("visa") || name.includes("visa"))) score += 40;
+      if (q.includes("mastercard") && (network.includes("mastercard") || name.includes("mastercard"))) score += 40;
+      if (q.includes("lounge") && lounge && !lounge.startsWith("no") && !lounge.includes("not available")) score += 40;
+      if (q.includes("international") && (c?.international || c?.internationalUsage)) score += 40;
+      if ((q.includes("zero fee") || q.includes("free")) && (c?.annualFee === 0 || String(c?.annualFee || '').toLowerCase().includes("free"))) score += 40;
 
       return { item: c, score };
-    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 5);
+    }).filter(x => {
+      if (x.score <= 0) return false;
+      const key = `${String(x.item?.bank || '').toLowerCase()}|${String(x.item?.cardName || x.item?.name || '').toLowerCase()}`;
+      if (seenCardKeys.has(key)) return false;
+      seenCardKeys.add(key);
+      return true;
+    }).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 6);
 
-    // 3. Filter Savings Accounts
+    // 3. Filter Savings Accounts (multi-term, alias-aware, deduplicated)
+    const seenSavingsKeys = new Set();
     const matchedAccounts = savingsAccounts.map(s => {
       const name = String(s?.accountName || s?.variant_name || s?.account_name || '').toLowerCase();
       const bank = String(s?.bank || s?.bank_name || '').toLowerCase();
+      const cBank = canonicalBankName(s?.bank || s?.bank_name || '').toLowerCase();
       const type = String(s?.accountType || s?.account_type || '').toLowerCase();
       const cardName = String(s?.associatedDebitCardName || '').toLowerCase();
       const benefits = Array.isArray(s?.keyBenefits) ? s.keyBenefits.join(' ').toLowerCase() : (Array.isArray(s?.benefits) ? s.benefits.join(' ').toLowerCase() : '');
+      const zeroTag = (s?.isZeroBalance || s?.minimumBalanceValue === 0) ? 'zero balance zero min 0 balance' : '';
+      const onlineTag = (s?.isOnlineOpening || s?.isDigital) ? 'online video kyc digital' : '';
+      const haystack = `${name} ${bank} ${cBank} ${type} ${cardName} ${benefits} ${zeroTag} ${onlineTag} savings`;
+      if (!matchesAllTerms(haystack)) return { item: s, score: 0 };
 
-      let score = 0;
+      let score = 30;
       if (name === q) score += 100;
       else if (name.startsWith(q)) score += 80;
-      else if (name.includes(q) || bank.includes(q)) score += 60;
+      else if (name.includes(q)) score += 60;
+      else if (bank.includes(q) || cBank.includes(q)) score += 50;
 
-      if ((q.includes("zero balance") || q.includes("zero min")) && (s?.isZeroBalance || s?.minimumBalanceValue === 0)) score += 50;
-      if (q.includes("student") && (s?.isStudent || type.includes("student"))) score += 50;
-      if (q.includes("salary") && (s?.isSalary || type.includes("salary"))) score += 50;
-      if (q.includes("senior") && (s?.isSeniorCitizen || type.includes("senior"))) score += 50;
-      if ((q.includes("online") || q.includes("video kyc") || q.includes("digital")) && (s?.isOnlineOpening || s?.isDigital)) score += 50;
-      if (type.includes(q) || cardName.includes(q) || benefits.includes(q)) score += 30;
+      if ((q.includes("zero balance") || q.includes("zero min")) && (s?.isZeroBalance || s?.minimumBalanceValue === 0)) score += 45;
+      if (q.includes("student") && (s?.isStudent || type.includes("student"))) score += 45;
+      if (q.includes("salary") && (s?.isSalary || type.includes("salary"))) score += 45;
+      if (q.includes("senior") && (s?.isSeniorCitizen || type.includes("senior"))) score += 45;
+      if ((q.includes("online") || q.includes("video kyc") || q.includes("digital")) && (s?.isOnlineOpening || s?.isDigital)) score += 40;
 
       return { item: s, score };
-    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 5);
+    }).filter(x => {
+      if (x.score <= 0) return false;
+      const key = String(x.item?.id || x.item?.product_id || `${x.item?.bank}|${x.item?.accountName}`);
+      if (seenSavingsKeys.has(key)) return false;
+      seenSavingsKeys.add(key);
+      return true;
+    }).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 5);
 
-    // 4. Filter Current Accounts
+    // 4. Filter Current Accounts (multi-term, alias-aware, deduplicated)
+    const seenCurrentKeys = new Set();
     const matchedCurrentAccounts = (currentAccounts || []).map(c => {
       const name = String(c?.accountName || c?.variant_name || '').toLowerCase();
       const bank = String(c?.bankName || c?.bank || '').toLowerCase();
+      const cBank = canonicalBankName(c?.bankName || c?.bank || '').toLowerCase();
       const type = String(c?.accountType || '').toLowerCase();
       const suitable = String(c?.suitableFor || '').toLowerCase();
       const benefits = Array.isArray(c?.keyBenefits) ? c.keyBenefits.join(' ').toLowerCase() : (Array.isArray(c?.benefits) ? c.benefits.join(' ').toLowerCase() : '');
       const constitution = Array.isArray(c?.businessConstitution) ? c.businessConstitution.join(' ').toLowerCase() : '';
+      const haystack = `${name} ${bank} ${cBank} ${type} ${suitable} ${benefits} ${constitution} current business commercial`;
+      if (!matchesAllTerms(haystack)) return { item: c, score: 0 };
 
-      let score = 0;
+      let score = 30;
       if (name === q) score += 100;
       else if (name.startsWith(q)) score += 80;
-      else if (name.includes(q) || bank.includes(q)) score += 60;
+      else if (name.includes(q)) score += 60;
+      else if (bank.includes(q) || cBank.includes(q)) score += 50;
 
-      if (q.includes("current") || q.includes("business") || q.includes("commercial")) score += 50;
-      if (q.includes("startup") && (type.includes("startup") || suitable.includes("startup"))) score += 50;
-      if (q.includes("proprietor") && constitution.includes("proprietor")) score += 50;
-      if (q.includes("pvt ltd") && constitution.includes("private limited")) score += 50;
-      if (type.includes(q) || suitable.includes(q) || benefits.includes(q)) score += 30;
+      if (q.includes("startup") && (type.includes("startup") || suitable.includes("startup"))) score += 45;
+      if (q.includes("proprietor") && constitution.includes("proprietor")) score += 45;
+      if (q.includes("pvt ltd") && constitution.includes("private limited")) score += 45;
 
       return { item: c, score };
-    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 5);
+    }).filter(x => {
+      if (x.score <= 0) return false;
+      const key = String(x.item?.id || x.item?.product_id || `${x.item?.bankName}|${x.item?.accountName}`);
+      if (seenCurrentKeys.has(key)) return false;
+      seenCurrentKeys.add(key);
+      return true;
+    }).sort((a, b) => b.score - a.score).map(x => x.item).slice(0, 5);
 
     return {
       banks: matchedBanks,
@@ -369,8 +431,8 @@ function GlobalSearchInput({ query = '', setQuery = () => {}, onSearchSubmit = n
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {searchResults.banks.map(b => (
                         <div
-                          key={b.id}
-                          onClick={() => handleItemSelect(() => navigate(`/banks/${b.id}`))}
+                          key={b.bankId || b.id}
+                          onClick={() => handleItemSelect(() => navigate(`/banks/${b.bankId || b.id}`))}
                           className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#2563EB] transition-all cursor-pointer flex items-center justify-between gap-3 group"
                         >
                           <div className="flex items-center gap-2.5">

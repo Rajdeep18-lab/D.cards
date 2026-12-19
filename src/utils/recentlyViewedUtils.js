@@ -55,8 +55,10 @@ export function logRecentlyViewed(product) {
       category = product.category || 'Debit Card';
     }
 
+    const stableKey = String(product.card_id || product.id || product.product_id);
     const entry = {
       id: String(product.id || product.product_id),
+      card_id: product.card_id ? String(product.card_id) : undefined,
       type,
       bank: product.bank || product.bankName || '',
       name: product.cardName || product.accountName || product.variant_name || product.name || 'Unknown Product',
@@ -68,8 +70,8 @@ export function logRecentlyViewed(product) {
     };
 
     const existing = getRecentlyViewed();
-    // Remove any prior entry for same product
-    const filtered = existing.filter((item) => item.id !== entry.id);
+    // Deduplicate by stable card_id (when available) or fallback id
+    const filtered = existing.filter((item) => String(item.card_id || item.id) !== stableKey);
     // Prepend newest
     const updated = [entry, ...filtered].slice(0, MAX_ITEMS);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -85,7 +87,7 @@ export function logRecentlyViewed(product) {
 export function removeRecentlyViewed(id) {
   try {
     const existing = getRecentlyViewed();
-    const updated = existing.filter((item) => item.id !== String(id));
+    const updated = existing.filter((item) => String(item.card_id || item.id) !== String(id) && item.id !== String(id));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   } catch {}
 }

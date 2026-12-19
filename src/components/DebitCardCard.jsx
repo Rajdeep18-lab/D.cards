@@ -68,9 +68,9 @@ function DebitCardCard({ card, onCompare, isQueued, onViewDetails, userProfile =
     }
   };
 
-  /* Proprietary D.CARD Score™ & AI Match Engines */
+  /* Proprietary D.CARD Score™ & AI Match Engines (unsupported trust/digital scores set to null) */
   const scoreMetrics = useMemo(() => {
-    if (!card) return { dcardScore: 70, chargesScore: 70, benefitsScore: 70, trustScore: 70, studentFitScore: 60, travelScore: 60, digitalExperienceScore: 70, risk: "Low", recReason: "Standard debit card setup.", aiMatchScore: 70 };
+    if (!card) return { dcardScore: null, chargesScore: null, benefitsScore: null, trustScore: null, studentFitScore: 60, travelScore: 60, digitalExperienceScore: null, risk: "Low", recReason: "Standard debit card setup.", aiMatchScore: 70 };
 
     const feeNum = typeof card.annualFee === 'number' ? card.annualFee : parseFloat(String(card.annualFee || '').replace(/[^0-9.]/g, '')) || 0;
     const minBalNum = typeof card.minBalance === 'number' ? card.minBalance : parseFloat(String(card.minBalance || '').replace(/[^0-9.]/g, '')) || 0;
@@ -90,10 +90,8 @@ function DebitCardCard({ card, onCompare, isQueued, onViewDetails, userProfile =
     let benefitsScore = Math.round(55 + (perksCount * 6.5));
     benefitsScore = Math.min(98, Math.max(50, benefitsScore));
 
-    let trustScoreVal = card.rating ? Math.round(card.rating * 19.5) : 88;
     let studentFitScore = card.studentFriendly ? 96 : 60;
     let travelScore = card.travelZeroForex ? 98 : (loungeStr && !loungeStr.startsWith('no') ? 85 : 55);
-    let digitalExperienceScore = card.verificationStatus === 'Verified' ? 95 : 82;
 
     let risk = "Low";
     let recReason = "Low fee structures and balanced lifestyle benefits.";
@@ -105,9 +103,6 @@ function DebitCardCard({ card, onCompare, isQueued, onViewDetails, userProfile =
       risk = "Medium";
       recReason = "Moderate balance maintenance required for rewards.";
     }
-
-    let overallScore = Math.round((chargesScore * 0.3) + (benefitsScore * 0.3) + (trustScoreVal * 0.2) + (digitalExperienceScore * 0.2));
-    overallScore = Math.min(98, Math.max(50, overallScore));
 
     let matchPct = 68;
     if (userProfile === "Student" && card.studentFriendly) matchPct += 25;
@@ -123,13 +118,13 @@ function DebitCardCard({ card, onCompare, isQueued, onViewDetails, userProfile =
     const finalMatchPct = Math.min(99, Math.max(55, matchPct));
 
     return {
-      dcardScore: overallScore,
+      dcardScore: null,
       chargesScore,
       benefitsScore,
-      trustScore: trustScoreVal,
+      trustScore: null,
       studentFitScore,
       travelScore: travelScore,
-      digitalExperienceScore,
+      digitalExperienceScore: null,
       risk,
       recReason,
       aiMatchScore: finalMatchPct
@@ -219,13 +214,15 @@ function DebitCardCard({ card, onCompare, isQueued, onViewDetails, userProfile =
             <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-pulse" />
             <span className="text-[10px] font-semibold text-[#1F2937] dark:text-slate-200 tracking-wider uppercase">D.CARD SCORE™</span>
           </div>
-          <span className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA]">{scoreMetrics.dcardScore} / 100</span>
+          <span className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA]">
+            {scoreMetrics.dcardScore !== null ? `${scoreMetrics.dcardScore} / 100` : 'Not verified'}
+          </span>
         </div>
 
         <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mb-2">
           <div 
             className="h-full bg-gradient-to-r from-[#2563EB] to-[#60A5FA] rounded-full transition-all duration-500" 
-            style={{ width: `${scoreMetrics.dcardScore}%` }}
+            style={{ width: scoreMetrics.dcardScore !== null ? `${scoreMetrics.dcardScore}%` : '0%' }}
           />
         </div>
 

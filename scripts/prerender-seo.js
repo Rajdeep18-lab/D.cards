@@ -206,8 +206,14 @@ export function prerenderRoutes() {
       const accountName = acc.variant_name || acc.account_name || 'Savings Account';
       const minBal = acc.minimum_balance || acc.minimumBalance || '';
       const intRate = acc.interest_rate || acc.interestRate || '';
+      const cleanMinBal = minBal && !String(minBal).toLowerCase().includes('not available')
+        ? (String(minBal).includes('₹') || isNaN(Number(minBal)) ? String(minBal) : `₹${minBal}`)
+        : '';
+      const cleanIntRate = intRate && !String(intRate).toLowerCase().includes('not available')
+        ? String(intRate)
+        : '';
 
-      const desc = `Explore ${bankName} ${accountName} Savings Account. Features: ${intRate ? `${intRate} interest, ` : ''}${minBal ? `₹${minBal} min balance, ` : ''}benefits, and eligibility on D.Card.`;
+      const desc = `Explore ${bankName} ${accountName} Savings Account. Features: ${cleanIntRate ? `${cleanIntRate} interest, ` : ''}${cleanMinBal ? `${cleanMinBal} min balance, ` : ''}benefits, and eligibility on D.Card.`;
       const canonical = `${SITE_URL}/savings-accounts/${id}`;
 
       addRoute(`savings-accounts/${id}`, {
@@ -246,8 +252,11 @@ export function prerenderRoutes() {
       const bankName = acc.bankName || acc.bank_name || acc.bank || 'Bank';
       const accountName = acc.accountName || acc.variant_name || 'Current Account';
       const minBal = acc.minimumBalance || acc.minimum_balance || '';
+      const cleanMinBal = minBal && !String(minBal).toLowerCase().includes('not available')
+        ? (String(minBal).includes('₹') || isNaN(Number(minBal)) ? String(minBal) : `₹${minBal}`)
+        : '';
 
-      const desc = `Explore ${bankName} ${accountName} Current Account. Features: ${minBal ? `minimum balance requirement ₹${minBal}, ` : ''}cash deposit limits, and business banking perks on D.Card.`;
+      const desc = `Explore ${bankName} ${accountName} Current Account. Features: ${cleanMinBal ? `minimum balance requirement ${cleanMinBal}, ` : ''}cash deposit limits, and business banking perks on D.Card.`;
       const canonical = `${SITE_URL}/current-accounts/${id}`;
 
       addRoute(`current-accounts/${id}`, {
@@ -285,8 +294,14 @@ export function prerenderRoutes() {
       if (!id) return;
       const bankName = card.bank || 'Bank';
       const cardName = card.cardName || card.name || 'Debit Card';
-      const annualFee = card.annualFee || 'Free';
-      const atmLimit = card.atmLimit || '₹50,000';
+      const annualFeeRaw = card.annual_fee ?? card.annualFee;
+      const annualFee = annualFeeRaw !== undefined && annualFeeRaw !== null && String(annualFeeRaw).trim() !== ''
+        ? String(annualFeeRaw)
+        : 'Not specified';
+      const atmLimitRaw = card.atm_limit || card.cashWithdrawalLimit || card.atmLimit;
+      const atmLimit = atmLimitRaw !== undefined && atmLimitRaw !== null && String(atmLimitRaw).trim() !== ''
+        ? String(atmLimitRaw)
+        : 'Not specified';
 
       const desc = `Explore ${bankName} ${cardName}. Annual fee: ${annualFee}. ATM limit: ${atmLimit}. Benefits, charges, limits and eligibility on D.Card.`;
       const canonical = `${SITE_URL}/debit-cards/${id}`;
@@ -324,12 +339,13 @@ export function prerenderRoutes() {
     const coveredBanks = getCoveredBanksDirectory();
     if (Array.isArray(coveredBanks)) {
       coveredBanks.forEach(bank => {
-        if (!bank.id) return;
-        const canonical = `${SITE_URL}/banks/${bank.id}`;
+        const slug = bank.bankId || bank.id;
+        if (!slug) return;
+        const canonical = `${SITE_URL}/banks/${slug}`;
         const title = `${bank.name} – Bank Profile, Debit Cards & Savings Accounts | D.Card`;
         const desc = `Explore ${bank.name} banking products. Discover debit cards, savings accounts, interest rates, and key benefits on D.Card.`;
 
-        addRoute(`banks/${bank.id}`, {
+        addRoute(`banks/${slug}`, {
           title,
           description: desc,
           canonicalUrl: canonical,

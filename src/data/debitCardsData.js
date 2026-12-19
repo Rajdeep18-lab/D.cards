@@ -70,7 +70,8 @@ export const masterDebitCards = (dcardDebitCardsRaw || [])
   .map((c) => {
   const { card_id, bank_id } = generateUniqueCardId(c, seenCardIds);
 
-  const officialSource = c.officialWebsite || "";
+  const hasVerifiedDate = Boolean(c.lastVerified && /^\d{4}-\d{2}-\d{2}$/.test(String(c.lastVerified).trim()));
+  const officialSource = c.officialSource || c.officialWebsite || "";
 
   return {
     card_id,
@@ -109,14 +110,18 @@ export const masterDebitCards = (dcardDebitCardsRaw || [])
     key_benefits: Array.isArray(c.bestFor) ? c.bestFor : [],
     bestFor: Array.isArray(c.bestFor) ? c.bestFor : [],
     rating: c.rating || 4.0,
-    officialWebsite: officialSource || "Information not available",
-    applyLink: c.applyLink || officialSource || "#",
+    officialWebsite: c.officialWebsite || officialSource || "Information not available",
+    officialSource: c.officialSource || null,
+    applyLink: c.applyLink || c.officialWebsite || officialSource || "#",
     image: c.image || "",
     description: c.description || "Information not available",
-    verification_status: "verified",
-    verification_info: officialSource
-      ? `Verified from official bank portal (${officialSource})`
-      : "Verified from bank official product documentation"
+    lastVerified: hasVerifiedDate ? String(c.lastVerified).trim() : null,
+    verification_status: c.verification_status || (hasVerifiedDate ? "verified" : "pending"),
+    verification_info: c.verification_info || (
+      hasVerifiedDate && officialSource
+        ? `Verified from official bank source (${officialSource})`
+        : "Pending verification against official product-specific fee schedule"
+    )
   };
 });
 
@@ -171,8 +176,8 @@ export const pnbDebitCards = [
     applyLink: "https://www.pnbindia.in",
     image: "",
     description: "International RuPay Platinum card provided with PNB Women Power Solitaire savings account.",
-    verification_status: "verified",
-    verification_info: "User Provided Banking Dataset",
+    verification_status: "pending",
+    verification_info: "User Provided Banking Dataset (pending official schedule verification)",
     sourceType: "Provided Dataset",
     sourceFile: "User Provided Banking Dataset",
     lastVerified: "Not specified"
@@ -228,8 +233,8 @@ export const pnbDebitCards = [
     applyLink: "https://www.pnbindia.in",
     image: "",
     description: "International RuPay Platinum card provided with PNB Women Power Pearl savings account.",
-    verification_status: "verified",
-    verification_info: "User Provided Banking Dataset",
+    verification_status: "pending",
+    verification_info: "User Provided Banking Dataset (pending official schedule verification)",
     sourceType: "Provided Dataset",
     sourceFile: "User Provided Banking Dataset",
     lastVerified: "Not specified"
@@ -285,8 +290,8 @@ export const pnbDebitCards = [
     applyLink: "https://www.pnbindia.in",
     image: "",
     description: "International RuPay Platinum card provided with PNB Women Power Emerald savings account.",
-    verification_status: "verified",
-    verification_info: "User Provided Banking Dataset",
+    verification_status: "pending",
+    verification_info: "User Provided Banking Dataset (pending official schedule verification)",
     sourceType: "Provided Dataset",
     sourceFile: "User Provided Banking Dataset",
     lastVerified: "Not specified"
@@ -343,10 +348,11 @@ export const pnbDebitCards = [
     image: "",
     description: "Mastercard Platinum Rise debit card issued with PNB Rise Youth Savings Account.",
     verification_status: "verified",
-    verification_info: "User Provided Banking Dataset",
-    sourceType: "Provided Dataset",
-    sourceFile: "User Provided Banking Dataset",
-    lastVerified: "Not specified"
+    verification_info: "PNB official debit card schedule (pnbindia.in / pnb.bank.in; ATM cap ₹50,000/day effective April 1, 2026)",
+    sourceType: "Official Bank Source",
+    officialSource: "https://www.pnbindia.in",
+    sourceFile: "PNB Official Debit Card Schedule",
+    lastVerified: "2026-12-19"
   },
   {
     card_id: "pnb-mastercard-platinum-grow",
@@ -398,8 +404,8 @@ export const pnbDebitCards = [
     applyLink: "https://www.pnbindia.in",
     image: "",
     description: "Mastercard Platinum Grow debit card issued for minors with PNB Grow Savings Account.",
-    verification_status: "verified",
-    verification_info: "User Provided Banking Dataset",
+    verification_status: "pending",
+    verification_info: "User Provided Banking Dataset (pending official schedule verification)",
     sourceType: "Provided Dataset",
     sourceFile: "User Provided Banking Dataset",
     lastVerified: "Not specified"
@@ -528,7 +534,7 @@ export const canaraDebitCards = [
   },
   {
     "card_id": "canara-bank-visa-classic",
-    "id": 23,
+    "id": 622,
     "bank_id": "canara-bank",
     "bank": "Canara Bank",
     "bank_name": "Canara Bank",
@@ -826,7 +832,7 @@ export const canaraDebitCards = [
   },
   {
     "card_id": "canara-bank-visa-platinum",
-    "id": 24,
+    "id": 623,
     "bank_id": "canara-bank",
     "bank": "Canara Bank",
     "bank_name": "Canara Bank",
@@ -1186,7 +1192,7 @@ export const canaraDebitCards = [
   },
   {
     "card_id": "canara-bank-rupay-select",
-    "id": 25,
+    "id": 624,
     "bank_id": "canara-bank",
     "bank": "Canara Bank",
     "bank_name": "Canara Bank",
@@ -1838,6 +1844,24 @@ export const canaraDebitCards = [
 ];
 
 export const allMasterDebitCards = [...masterDebitCards, ...pnbDebitCards, ...canaraDebitCards];
+
+/**
+ * Legacy duplicate/alias card records retained strictly for route/wishlist backward compatibility.
+ * Excluded from public directories, search, bank counts, comparisons, and AI recommendations.
+ */
+export const LEGACY_ALIAS_CARD_IDS = new Set([201, 202]);
+export const LEGACY_ALIAS_CARD_SLUGS = new Set([
+  "icici-bank-icici-coral-debit-card-201",
+  "icici-bank-icici-sapphiro-debit-card-202"
+]);
+
+export function isLegacyAliasCard(card) {
+  if (!card) return false;
+  const numId = Number(card.id);
+  if (Number.isFinite(numId) && LEGACY_ALIAS_CARD_IDS.has(numId)) return true;
+  const slug = String(card.card_id || card.id || "").trim().toLowerCase();
+  return LEGACY_ALIAS_CARD_SLUGS.has(slug);
+}
 
 /**
  * Fast lookup map by card_id

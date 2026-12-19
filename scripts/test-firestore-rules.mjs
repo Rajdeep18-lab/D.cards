@@ -381,6 +381,46 @@ function evaluateReviewRead(ctx) {
   return ctx.isAdmin();
 }
 
+function evaluateDataReportCreate(ctx) {
+  const { isAuthenticated, request } = ctx;
+  const data = request?.resource?.data;
+  if (!data) return false;
+
+  const allowedKeys = [
+    'pageUrl', 'pageTitle', 'entityType', 'entityId', 'entityName',
+    'reportedField', 'description', 'userId', 'reporterEmail',
+    'status', 'createdAt', 'submittedDate'
+  ];
+  if (!data.keys().hasOnly(allowedKeys)) return false;
+
+  const validTypes = ['bank', 'debit_card', 'savings_account', 'current_account'];
+  if (!validTypes.includes(data.entityType)) return false;
+  if (typeof data.pageUrl !== 'string' || data.pageUrl.length > 300) return false;
+  if (typeof data.pageTitle !== 'string' || data.pageTitle.length > 200) return false;
+  if (typeof data.entityId !== 'string' || data.entityId.length > 120) return false;
+  if (typeof data.entityName !== 'string' || data.entityName.length > 150) return false;
+  if (typeof data.reportedField !== 'string' || data.reportedField.length < 2 || data.reportedField.length > 100) return false;
+  if (typeof data.description !== 'string' || data.description.length < 10 || data.description.length > 2000) return false;
+  if (data.status !== 'Pending') return false;
+  if (data.createdAt !== request.time) return false;
+  if (data.submittedDate != null && (typeof data.submittedDate !== 'string' || data.submittedDate.length < 8 || data.submittedDate.length > 35)) return false;
+
+  const authUid = request.auth?.uid;
+  if (data.userId != null && (!isAuthenticated() || data.userId !== authUid)) return false;
+  if (data.reporterEmail != null) {
+    if (!isAuthenticated()) {
+      if (typeof data.reporterEmail !== 'string' || data.reporterEmail.length > 150) return false;
+    } else {
+      if (data.reporterEmail !== request.auth?.token?.email) return false;
+    }
+  }
+  return true;
+}
+
+function evaluateDataReportRead(ctx) {
+  return ctx.isAdmin();
+}
+
 function evaluateReferralClickCreate(ctx) {
   const { isAuthenticated, request } = ctx;
   const data = request?.resource?.data;
@@ -1004,6 +1044,111 @@ console.log('\n--- SECTION D: Public Logging Boundaries & Schema Bounds ---');
 {
   const ctx = createEvaluationContext({ auth: null });
   assert(evaluateLogRead(ctx) === false, 'Test 30: Anonymous inspection/read of logs is DENIED');
+}
+
+// ===========================================================================
+// SECTION E: INCORRECT DATA REPORTS SECURITY (data_reports)
+// ===========================================================================
+console.log('\n--- SECTION E: Incorrect Data Reports Security ---');
+
+// 31. Guest submitting a valid data report (ALLOWED)
+{
+  const ctx = createEvaluationContext({
+    auth: null,
+    time: FIXED_TIME,
+    proposedResource: {
+      pageUrl: '/debit-cards/1',
+      pageTitle: 'SBI Classic Debit Card | D.Card',
+      entityType: 'debit_card',
+      entityId: '1',
+      entityName: 'SBI Classic Debit Card',
+      reportedField: 'Annual / Joining Fee',
+      description: 'Annual maintenance charge changed on official bank portal.',
+      userId: null,
+      reporterEmail: 'user@example.com',
+      status: 'Pending',
+      createdAt: FIXED_TIME,
+      submittedDate: '2026-12-19'
+    }
+  });
+  assert(evaluateDataReportCreate(ctx) === true, 'Test 31: Guest submitting a valid data report (ALLOWED)');
+}
+
+// 32. Data report attempting to spoof admin/resolved status (BLOCKED)
+{
+  const ctx = createEvaluationContext({
+    auth: null,
+    time: FIXED_TIME,
+    proposedResource: {
+      pageUrl: '/banks/1',
+      pageTitle: 'SBI | D.Card',
+      entityType: 'bank',
+      entityId: '1',
+      entityName: 'State Bank of India',
+      reportedField: 'Interest Rate',
+      description: 'Attempting to force resolved status on create.',
+      userId: null,
+      reporterEmail: null,
+      status: 'Resolved',
+      createdAt: FIXED_TIME
+    }
+  });
+  assert(evaluateDataReportCreate(ctx) === false, 'Test 32: Data report with status != Pending is BLOCKED');
+}
+
+// 33. Data report attempting unwhitelisted field or invalid entityType (BLOCKED)
+{
+  const ctx = createEvaluationContext({
+    auth: null,
+    time: FIXED_TIME,
+    proposedResource: {
+      pageUrl: '/banks/1',
+      pageTitle: 'SBI | D.Card',
+      entityType: 'admin_override',
+      entityId: '1',
+      entityName: 'SBI',
+      reportedField: 'Other',
+      description: 'Testing entity type whitelist validation.',
+      userId: null,
+      reporterEmail: null,
+      status: 'Pending',
+      createdAt: FIXED_TIME
+    }
+  });
+  assert(evaluateDataReportCreate(ctx) === false, 'Test 33: Data report with invalid entityType is BLOCKED');
+}
+
+// 34. Non-admin reading private data reports (BLOCKED) & Admin reading (ALLOWED)
+{
+  const ctxUser = createEvaluationContext({ auth: { uid: 'user_alice', token: { email: 'alice@example.com' } } });
+  const ctxAdmin = createEvaluationContext({
+    auth: { uid: 'adm_ritik', token: { email: 'ritikanshu072@gmail.com', email_verified: true } },
+    databaseState: { 'admins/adm_ritik': { role: 'admin', active: true } }
+  });
+  assert(evaluateDataReportRead(ctxUser) === false, 'Test 34a: Normal user reading data_reports is BLOCKED');
+  assert(evaluateDataReportRead(ctxAdmin) === true, 'Test 34b: Authorized admin reading data_reports is ALLOWED');
+}
+
+// 35. Authenticated user submitting data report with spoofed email (BLOCKED)
+{
+  const ctx = createEvaluationContext({
+    auth: { uid: 'user_1', token: { email: 'actual@example.com' } },
+    time: FIXED_TIME,
+    proposedResource: {
+      pageUrl: '/savings-accounts/1',
+      pageTitle: 'HDFC | D.Card',
+      entityType: 'savings_account',
+      entityId: '1',
+      entityName: 'HDFC Savings',
+      reportedField: 'Minimum Balance (MAB/AMB)',
+      description: 'Attempting email spoofing on data report.',
+      userId: 'user_1',
+      reporterEmail: 'victim@example.com',
+      status: 'Pending',
+      createdAt: FIXED_TIME
+    }
+  });
+  assert(evaluateDataReportCreate(ctx) === false, 'Test 35: Authenticated user data report with spoofed email is BLOCKED');
 }
 
 console.log('\n======================================================');

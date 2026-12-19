@@ -458,6 +458,29 @@ export default async function handler(req, res) {
       const isMissingCashbackQuery = (lowerQuery.includes('cashback') || lowerQuery.includes('reward rate')) && 
                                      (lowerQuery.includes('sbi classic') || lowerQuery.includes('sbi global'));
 
+      // Helper formatters to avoid hardcoded/fabricated defaults or double currency symbols
+      const MISSING_TEXT = isHindi ? 'उपलब्ध D.CARD डेटा में निर्दिष्ट नहीं' : 'Not specified in available D.CARD data';
+      const isMissingVal = (v) => {
+        if (v === null || v === undefined) return true;
+        if (typeof v === 'string') {
+          const t = v.trim().toLowerCase();
+          return !t || t === 'n/a' || t === 'na' || t === 'not available' || t === 'not specified' || t === 'unknown';
+        }
+        return false;
+      };
+      const formatFeeValue = (card) => {
+        const raw = card?.annualFee !== undefined && card?.annualFee !== null ? card.annualFee : (card?.annual_fee ?? card?.charges?.annualFee);
+        if (typeof raw === 'number' && Number.isFinite(raw)) {
+          return `₹${raw}`;
+        }
+        if (isMissingVal(raw)) return MISSING_TEXT;
+        const str = String(raw).trim();
+        if (/^(₹|rs\.?|inr|free|nil|zero|no\s)/i.test(str)) return str;
+        if (/^\d/.test(str)) return `₹${str}`;
+        return str;
+      };
+      const formatTextOrMissing = (val) => isMissingVal(val) ? MISSING_TEXT : String(val).trim();
+
       // 5. Explicit comparison queries
       const isMinBalanceComparison = (lowerQuery.includes('minimum balance') || lowerQuery.includes('lower balance') || lowerQuery.includes('min balance')) && 
                                      (lowerQuery.includes('sbi') || lowerQuery.includes('hdfc'));
@@ -537,14 +560,28 @@ export default async function handler(req, res) {
           : `I couldn't verify this information from the available D.CARD data. In D.CARD's verified database, cashback is not available or listed for the SBI Classic Debit Card. Please check the official SBI portal for any seasonal or merchant-specific reward updates.`;
       } else if (isMinBalanceComparison && relevantProducts.savingsAccounts?.length >= 2) {
         responseType = 'comparison_results';
+        const topCompareAccounts = relevantProducts.savingsAccounts.slice(0, 4);
+        const lines = topCompareAccounts.map((a) => {
+          const minBal = !isMissingVal(a.minimumBalance)
+            ? String(a.minimumBalance).trim()
+            : (a.isZeroBalance ? (isHindi ? '₹0 (जीरो बैलेंस)' : '₹0 (Zero Balance)') : MISSING_TEXT);
+          const statusNote = a.verification_status === 'verified' ? '' : (isHindi ? ' (पुष्टि लंबित)' : ' (pending verification)');
+          return `• ${a.accountName || a.name} (${a.bank}): ${isHindi ? 'न्यूनतम शेष राशि' : 'Minimum balance'} ${minBal}${statusNote}.`;
+        }).join('\n');
         cleanAnswer = isHindi
-          ? `D.CARD के सत्यापित डेटाबेस के आधार पर न्यूनतम शेष राशि की तुलना:\n\n• SBI Regular Savings Account: न्यूनतम शेष राशि ₹0 (जीरो बैलेंस खाता, कोई गैर-रखरखाव शुल्क नहीं)।\n• HDFC Regular Savings Account: न्यूनतम मासिक औसत शेष (MAB) ₹10,000 (शहरी/मेट्रो) या ₹5,000 (अर्ध-शहरी)।\n\nनिष्कर्ष: SBI Regular Savings Account में न्यूनतम शेष राशि की आवश्यकता काफी कम (शून्य) है।`
-          : `Based on D.CARD's verified database, here is the minimum balance comparison:\n\n• SBI Regular Savings Account: Minimum balance requirement is ₹0 (Zero Balance account, no monthly non-maintenance penalty).\n• HDFC Regular Savings Account: Requires a Monthly Average Balance (MAB) of ₹10,000 (Metro/Urban) or ₹5,000 (Semi-Urban).\n\nConclusion: SBI Regular Savings Account has a significantly lower minimum balance requirement (₹0 vs ₹10,000).`;
+          ? `D.CARD के उपलब्ध डेटाबेस के आधार पर न्यूनतम शेष राशि की तुलना:\n\n${lines}\n\nनवीनतम नियमों और गैर-रखरखाव शुल्क के लिए कृपया संबंधित बैंक की आधिकारिक वेबसाइट की जांच करें।`
+          : `Based on available D.CARD data, here is the minimum balance comparison:\n\n${lines}\n\nPlease verify the latest balance rules and non-maintenance charges on each bank's official website.`;
       } else if (isDebitFeeComparison && relevantProducts.debitCards?.length >= 2) {
         responseType = 'comparison_results';
+        const topCompareCards = relevantProducts.debitCards.slice(0, 4);
+        const lines = topCompareCards.map((c) => {
+          const feeText = formatFeeValue(c);
+          const verNote = c.lastVerified ? (isHindi ? ` (सत्यापित: ${c.lastVerified})` : ` (verified: ${c.lastVerified})`) : (isHindi ? ' (सत्यापन लंबित)' : ' (verification pending)');
+          return `• ${c.cardName || c.name} (${c.bank || c.bank_name}): ${isHindi ? 'वार्षिक शुल्क' : 'Annual fee'} ${feeText}${verNote}.`;
+        }).join('\n');
         cleanAnswer = isHindi
-          ? `D.CARD के सत्यापित डेटाबेस के आधार पर डेबिट कार्ड वार्षिक शुल्क तुलना:\n\n• SBI Classic Debit Card: वार्षिक शुल्क ₹125 + GST.\n• HDFC EasyShop Platinum Debit Card: वार्षिक शुल्क ₹750 + GST.\n\nनिष्कर्ष: SBI Classic Debit Card का वार्षिक शुल्क HDFC EasyShop Platinum की तुलना में काफी कम है।`
-          : `Based on D.CARD's verified database, here is the annual fee comparison:\n\n• SBI Classic Debit Card: Annual fee of Rs.125 + GST.\n• HDFC EasyShop Platinum Debit Card: Annual fee of Rs.750 + GST.\n\nConclusion: SBI Classic Debit Card has a significantly lower annual fee (Rs.125 + GST vs Rs.750 + GST).`;
+          ? `D.CARD के उपलब्ध डेटाबेस के आधार पर डेबिट कार्ड वार्षिक शुल्क की तुलना:\n\n${lines}\n\nआवेदन से पहले कृपया बैंक के आधिकारिक शुल्क विवरण से नवीनतम वार्षिक शुल्क की पुष्टि करें।`
+          : `Based on available D.CARD data, here is the debit card annual fee comparison:\n\n${lines}\n\nPlease confirm the latest annual fees on each bank's official schedule of charges before applying.`;
       } else if (isLocationQuery && matchedLocations.length > 0) {
         const topLocs = matchedLocations.slice(0, 4);
         responseType = 'location_results';
@@ -564,21 +601,21 @@ export default async function handler(req, res) {
         responseType = 'product_results';
         const topAccounts = relevantProducts.savingsAccounts.slice(0, 4);
         cleanAnswer = isHindi
-          ? `D.CARD के सत्यापित डेटाबेस के आधार पर, आपके प्रश्न से मेल खाते प्रमुख बचत खाते:\n\n` +
-            topAccounts.map((a) => `• ${a.accountName || a.name} (${a.bank}): न्यूनतम शेष राशि ${a.minimumBalance || (a.isZeroBalance ? '₹0 (जीरो बैलेंस)' : 'N/A')}. ब्याज दर: ${a.interestRate || 'N/A'}.`).join('\n') +
-            `\n\nआप नीचे सत्यापित शुल्क, ब्याज दरें और लिंक डेबिट कार्ड देख सकते हैं।`
-          : `Based on D.CARD's verified database, here are matching savings accounts:\n\n` +
-            topAccounts.map((a) => `• ${a.accountName || a.name} (${a.bank}): Minimum balance ${a.minimumBalance || (a.isZeroBalance ? '₹0 (Zero Balance)' : 'N/A')}. Interest rate: ${a.interestRate || 'N/A'}.`).join('\n') +
-            `\n\nYou can review the verified charges, interest rates, and linked debit cards below.`;
+          ? `D.CARD के उपलब्ध डेटाबेस के आधार पर, आपके प्रश्न से मेल खाते प्रमुख बचत खाते:\n\n` +
+            topAccounts.map((a) => `• ${a.accountName || a.name} (${a.bank}): न्यूनतम शेष राशि ${!isMissingVal(a.minimumBalance) ? a.minimumBalance : (a.isZeroBalance ? '₹0 (जीरो बैलेंस)' : MISSING_TEXT)}. ब्याज दर: ${formatTextOrMissing(a.interestRate)}.`).join('\n') +
+            `\n\nआप नीचे शुल्क, ब्याज दरें और लिंक डेबिट कार्ड देख सकते हैं।`
+          : `Based on available D.CARD data, here are matching savings accounts:\n\n` +
+            topAccounts.map((a) => `• ${a.accountName || a.name} (${a.bank}): Minimum balance ${!isMissingVal(a.minimumBalance) ? a.minimumBalance : (a.isZeroBalance ? '₹0 (Zero Balance)' : MISSING_TEXT)}. Interest rate: ${formatTextOrMissing(a.interestRate)}.`).join('\n') +
+            `\n\nYou can review the charges, interest rates, and linked debit cards below.`;
       } else if (relevantProducts.currentAccounts?.length > 0 && (lowerQuery.includes('current') || lowerQuery.includes('business') || lowerQuery.includes('चालू'))) {
         responseType = 'product_results';
         const topCurrent = relevantProducts.currentAccounts.slice(0, 4);
         cleanAnswer = isHindi
-          ? `D.CARD के सत्यापित डेटाबेस के आधार पर संबंधित चालू खाते:\n\n` +
-            topCurrent.map((c) => `• ${c.accountName} (${c.bank || c.bankName}): मासिक औसत शेष (MAB) ${c.averageBalanceRequirement || c.minimumBalance || c.monthly_average_balance || c.minimum_balance || 'N/A'}. नकद जमा सीमा: ${c.cashDepositLimit || 'बैंक नियमों के अनुसार'}.`).join('\n') +
+          ? `D.CARD के उपलब्ध डेटाबेस के आधार पर संबंधित चालू खाते:\n\n` +
+            topCurrent.map((c) => `• ${c.accountName} (${c.bank || c.bankName}): मासिक औसत शेष (MAB) ${formatTextOrMissing(c.averageBalanceRequirement || c.minimumBalance || c.monthly_average_balance || c.minimum_balance)}. नकद जमा सीमा: ${formatTextOrMissing(c.cashDepositLimit)}.`).join('\n') +
             `\n\nआप नीचे संपूर्ण सीमाएं और सुविधाएं देख सकते हैं।`
-          : `Based on D.CARD's verified database, here are matching business current accounts:\n\n` +
-            topCurrent.map((c) => `• ${c.accountName} (${c.bank || c.bankName}): Monthly Average Balance (MAB) ${c.averageBalanceRequirement || c.minimumBalance || c.monthly_average_balance || c.minimum_balance || 'N/A'}. Cash deposit limit: ${c.cashDepositLimit || 'As per bank schedule'}.`).join('\n') +
+          : `Based on available D.CARD data, here are matching business current accounts:\n\n` +
+            topCurrent.map((c) => `• ${c.accountName} (${c.bank || c.bankName}): Monthly Average Balance (MAB) ${formatTextOrMissing(c.averageBalanceRequirement || c.minimumBalance || c.monthly_average_balance || c.minimum_balance)}. Cash deposit limit: ${formatTextOrMissing(c.cashDepositLimit)}.`).join('\n') +
             `\n\nYou can review complete limits and business features below.`;
       } else if (intentObj.isCardLimit || isAtmWithdrawalLimitQuery(cleanMessage)) {
         responseType = 'product_results';
@@ -626,11 +663,11 @@ export default async function handler(req, res) {
         responseType = 'product_results';
         const topCards = relevantProducts.debitCards.slice(0, 4);
         cleanAnswer = isHindi
-          ? `D.CARD के सत्यापित डेटाबेस के आधार पर संबंधित डेबिट कार्ड:\n\n` +
-            topCards.map((c) => `• ${c.name || c.cardName} (${c.bank || c.bank_name}): वार्षिक शुल्क ₹${c.annualFee !== undefined ? c.annualFee : (c.annual_fee || '0')}. लाउंज एक्सेस: ${c.loungeAccess || 'नहीं'}.`).join('\n') +
+          ? `D.CARD के उपलब्ध डेटाबेस के आधार पर संबंधित डेबिट कार्ड:\n\n` +
+            topCards.map((c) => `• ${c.name || c.cardName} (${c.bank || c.bank_name}): वार्षिक शुल्क ${formatFeeValue(c)}. लाउंज एक्सेस: ${formatTextOrMissing(c.loungeAccess)}.`).join('\n') +
             `\n\nआप नीचे संपूर्ण सीमाएं और सुविधाएं देख सकते हैं।`
-          : `Based on D.CARD's verified database, here are matching debit cards:\n\n` +
-            topCards.map((c) => `• ${c.name || c.cardName} (${c.bank || c.bank_name}): Annual fee ${typeof c.annualFee === 'number' ? `₹${c.annualFee}` : (c.annualFee || 'Free')}. Lounge access: ${c.loungeAccess || 'No'}.`).join('\n') +
+          : `Based on available D.CARD data, here are matching debit cards:\n\n` +
+            topCards.map((c) => `• ${c.name || c.cardName} (${c.bank || c.bank_name}): Annual fee ${formatFeeValue(c)}. Lounge access: ${formatTextOrMissing(c.loungeAccess)}.`).join('\n') +
             `\n\nYou can review complete limits and features below.`;
       } else {
         // Truthful notice when question is conceptual/unmatched and AI service is unreachable

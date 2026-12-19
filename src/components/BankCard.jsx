@@ -11,12 +11,12 @@ function BankCard({ bank, onSelect }) {
   const cardCount = bank.cardCount !== undefined ? bank.cardCount : (bank.cardsAvailable || 0);
   const accountCount = bank.accountCount !== undefined ? bank.accountCount : (bank.accounts ? bank.accounts.length : 0);
 
-  const trustScore = typeof bank.trustScore === 'number' ? bank.trustScore : 8.8;
+  const trustScore = typeof bank.trustScore === 'number' ? bank.trustScore : null;
   const features = Array.isArray(bank.features) && bank.features.length > 0 
     ? bank.features.slice(0, 3)
     : ["Cashback Rewards", "High Yield Savings", "Lounge Access & Contactless"];
 
-  const interestRate = bank.interest !== undefined ? bank.interest : 3.0;
+  const interestRate = bank.interest !== undefined ? bank.interest : null;
   const badges = Array.isArray(bank.badges) ? bank.badges : [];
   const logoText = bank.logoText || bankName.slice(0, 2).toUpperCase();
   const brandTheme = bank.brandTheme || getBankBrandTheme(bankName);
@@ -45,6 +45,12 @@ function BankCard({ bank, onSelect }) {
                 {bankName}
               </h3>
               <div className="flex items-center gap-2 text-[10.5px] font-bold text-[#6B7280] dark:text-slate-400 flex-wrap mt-0.5">
+                {bank.ownershipType && (
+                  <>
+                    <span className="text-[#6B7280] dark:text-slate-300">{bank.ownershipType}</span>
+                    <span>•</span>
+                  </>
+                )}
                 <span className="flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA]">
                   <CreditCard className="w-3 h-3" /> {cardCount} Debit Cards
                 </span>
@@ -96,7 +102,7 @@ function BankCard({ bank, onSelect }) {
             Savings Interest:
           </span>
           <span className="font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded-md border border-emerald-500/20">
-            Up to {interestRate}% p.a.
+            {interestRate !== null ? `Up to ${interestRate}% p.a.` : 'Not verified'}
           </span>
         </div>
 
@@ -108,13 +114,13 @@ function BankCard({ bank, onSelect }) {
               Trust Index
             </span>
             <span className={`${brandTheme.accentText} font-extrabold`}>
-              {trustScore}/10
+              {trustScore !== null ? `${trustScore}/10` : 'Not verified'}
             </span>
           </div>
           <div className="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
             <motion.div 
               initial={{ width: 0 }}
-              animate={{ width: `${Math.min(100, Math.max(10, trustScore * 10))}%` }}
+              animate={{ width: trustScore !== null ? `${Math.min(100, Math.max(10, trustScore * 10))}%` : '0%' }}
               transition={{ duration: 0.8, ease: "easeOut" }}
               className={`h-full bg-gradient-to-r ${brandTheme.progressGradient || 'from-[#2563EB] to-[#60A5FA]'} rounded-full shadow-xs`} 
             />

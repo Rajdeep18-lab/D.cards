@@ -221,6 +221,31 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Incorrect Data Reports (Write-Only Public Create with Strict Schema Validation, Admin Read/Manage Only)
+    // Preserves reporter privacy: reports are NEVER publicly readable.
+    match /data_reports/{reportId} {
+      allow create: if request.resource.data.keys().hasOnly([
+        'pageUrl', 'pageTitle', 'entityType', 'entityId', 'entityName',
+        'reportedField', 'description', 'userId', 'reporterEmail',
+        'status', 'createdAt', 'submittedDate'
+      ]) &&
+      request.resource.data.entityType in ['bank', 'debit_card', 'savings_account', 'current_account'] &&
+      request.resource.data.pageUrl is string && request.resource.data.pageUrl.size() <= 300 &&
+      request.resource.data.pageTitle is string && request.resource.data.pageTitle.size() <= 200 &&
+      request.resource.data.entityId is string && request.resource.data.entityId.size() <= 120 &&
+      request.resource.data.entityName is string && request.resource.data.entityName.size() <= 150 &&
+      request.resource.data.reportedField is string && request.resource.data.reportedField.size() >= 2 && request.resource.data.reportedField.size() <= 100 &&
+      request.resource.data.description is string && request.resource.data.description.size() >= 10 && request.resource.data.description.size() <= 2000 &&
+      request.resource.data.status == 'Pending' &&
+      request.resource.data.createdAt == request.time &&
+      (!('submittedDate' in request.resource.data) || (request.resource.data.submittedDate is string && request.resource.data.submittedDate.size() >= 8 && request.resource.data.submittedDate.size() <= 35)) &&
+      (!('userId' in request.resource.data) || request.resource.data.userId == null || (isAuthenticated() && request.resource.data.userId == request.auth.uid)) &&
+      (!('reporterEmail' in request.resource.data) || request.resource.data.reporterEmail == null ||
+        (!isAuthenticated() && request.resource.data.reporterEmail is string && request.resource.data.reporterEmail.size() <= 150) ||
+        (isAuthenticated() && request.resource.data.reporterEmail == request.auth.token.email));
+      allow read, update, delete: if isAdmin();
+    }
+
     // Reviews Collection (Public Create with Schema Validation, Admin Read/Manage Only)
     match /reviews/{reviewId} {
       allow create: if request.resource.data.keys().hasOnly([

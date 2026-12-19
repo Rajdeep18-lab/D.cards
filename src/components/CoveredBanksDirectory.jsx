@@ -6,6 +6,7 @@ import { getCoveredBanksDirectory } from '../utils/bankDirectoryUtils';
 
 function CoveredBanksDirectory({ onSelectBank, customCardsList = null }) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('most-cards'); // 'most-cards' | 'trust-high' | 'alphabetical' | 'savings-high'
 
   // Dynamically load covered banks from JSON database
@@ -13,40 +14,59 @@ function CoveredBanksDirectory({ onSelectBank, customCardsList = null }) {
     return getCoveredBanksDirectory(customCardsList);
   }, [customCardsList]);
 
+  const categoryOptions = useMemo(() => {
+    const counts = { All: allBanks.length };
+    allBanks.forEach(b => {
+      const cat = b.ownershipType || 'Other';
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+    const order = ['All', 'Public Sector Bank', 'Private Sector Bank', 'Small Finance Bank', 'Payments Bank', 'Digital / Fintech (Not a Licensed Bank)'];
+    return order.filter(cat => counts[cat] > 0).map(cat => ({ id: cat, label: cat, count: counts[cat] }));
+  }, [allBanks]);
+
   // Filter & Sort bank directory
   const filteredAndSortedBanks = useMemo(() => {
     let result = [...allBanks];
 
+    // Category filter
+    if (selectedCategory !== 'All') {
+      result = result.filter(bank => bank.ownershipType === selectedCategory);
+    }
+
     // Search filter
     const query = searchQuery.trim().toLowerCase();
     if (query) {
+      const terms = query.split(/\s+/).filter(Boolean);
       result = result.filter(bank => {
-        const nameMatch = bank.name.toLowerCase().includes(query);
-        const featureMatch = bank.features.some(f => f.toLowerCase().includes(query));
-        const badgeMatch = bank.badges.some(b => b.text.toLowerCase().includes(query));
-        return nameMatch || featureMatch || badgeMatch;
+        const haystack = [
+          bank.name,
+          bank.ownershipType || '',
+          ...(bank.features || []),
+          ...(bank.badges || []).map(b => b.text)
+        ].join(' ').toLowerCase();
+        return terms.every(t => haystack.includes(t));
       });
     }
 
     // Sort options
     result.sort((a, b) => {
       if (sortBy === 'most-cards') {
-        return b.cardCount - a.cardCount || b.trustScore - a.trustScore;
+        return b.cardCount - a.cardCount || (b.trustScore ?? -1) - (a.trustScore ?? -1) || a.name.localeCompare(b.name);
       }
       if (sortBy === 'trust-high') {
-        return b.trustScore - a.trustScore || b.cardCount - a.cardCount;
+        return (b.trustScore ?? -1) - (a.trustScore ?? -1) || b.cardCount - a.cardCount || a.name.localeCompare(b.name);
       }
       if (sortBy === 'alphabetical') {
         return a.name.localeCompare(b.name);
       }
       if (sortBy === 'savings-high') {
-        return b.interest - a.interest || b.trustScore - a.trustScore;
+        return (b.interest ?? -1) - (a.interest ?? -1) || a.name.localeCompare(b.name);
       }
       return 0;
     });
 
     return result;
-  }, [allBanks, searchQuery, sortBy]);
+  }, [allBanks, selectedCategory, searchQuery, sortBy]);
 
   return (
     <section className="space-y-6 select-none text-left" id="covered-banks-directory">
@@ -111,15 +131,40 @@ function CoveredBanksDirectory({ onSelectBank, customCardsList = null }) {
         </div>
       </div>
 
+      {/* Category Filter Pills (matches existing D.CARD pill styling) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {categoryOptions.map(cat => {
+          const active = selectedCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
+                  : 'bg-white dark:bg-[#1E293B] text-[#6B7280] dark:text-slate-300 border-[#E5E7EB] dark:border-slate-700 hover:border-[#2563EB]/50'
+              }`}
+            >
+              {cat.label} ({cat.count})
+            </button>
+          );
+        })}
+      </div>
+
       {/* Results Count & Search Active Bar */}
-      {searchQuery && (
-        <div className="flex items-center justify-between bg-[#EFF6FF] dark:bg-slate-800/60 border border-[#2563EB]/20 px-4 py-2 rounded-xl text-xs text-[#2563EB] dark:text-[#60A5FA]">
-          <span>Found <strong>{filteredAndSortedBanks.length}</strong> matching banks for "{searchQuery}"</span>
+      {(searchQuery || selectedCategory !== 'All') && (
+        <div className="flex items-center justify-between flex-wrap gap-2 bg-[#EFF6FF] dark:bg-slate-800/60 border border-[#2563EB]/20 px-4 py-2 rounded-xl text-xs text-[#2563EB] dark:text-[#60A5FA]">
+          <span>
+            Showing <strong>{filteredAndSortedBanks.length}</strong> bank{filteredAndSortedBanks.length === 1 ? '' : 's'}
+            {selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
+            {searchQuery ? ` for "${searchQuery}"` : ''}
+          </span>
           <button 
-            onClick={() => setSearchQuery('')}
+            onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
             className="underline font-semibold hover:opacity-80 cursor-pointer"
           >
-            Clear Search
+            Clear Filters
           </button>
         </div>
       )}

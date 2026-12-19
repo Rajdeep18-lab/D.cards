@@ -221,6 +221,21 @@ export const aiChatService = {
 
       const data = await response.json();
 
+      if (!data || typeof data.answer !== 'string' || !data.answer.trim()) {
+        return {
+          text: isHindi
+            ? "एआई सलाहकार से कोई मान्य उत्तर प्राप्त नहीं हुआ। कृपया अपना प्रश्न पुनः पूछें।"
+            : "AI Advisor returned an empty response. Please try rephrasing your question or try again.",
+          type: "error",
+          matchedAccounts: [],
+          matchedCurrentAccounts: [],
+          matchedCards: [],
+          matchedLocations: [],
+          conversationState,
+          timestamp
+        };
+      }
+
       return {
         text: data.answer,
         type: data.type || "ai_response",

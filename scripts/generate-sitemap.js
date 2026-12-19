@@ -114,8 +114,9 @@ export function generateSitemapAndRobots() {
     const coveredBanks = getCoveredBanksDirectory();
     if (Array.isArray(coveredBanks)) {
       coveredBanks.forEach(bank => {
-        if (bank.id) {
-          addUrl(`/banks/${bank.id}`, '0.7', 'weekly');
+        const slug = bank.bankId || bank.id;
+        if (slug) {
+          addUrl(`/banks/${slug}`, '0.7', 'weekly');
           banksCount++;
         }
       });

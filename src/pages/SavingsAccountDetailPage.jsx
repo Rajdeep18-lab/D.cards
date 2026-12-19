@@ -33,6 +33,7 @@ import { useSEO } from '../hooks/useSEO';
 import ICICIBSavingsDetailView from '../components/ICICIBSavingsDetailView';
 import BankLogo from '../components/BankLogo';
 import { useLanguage } from '../context/LanguageContext';
+import ReportDataModal from '../components/ReportDataModal';
 import { 
   formatInterestRate, 
   formatMinimumBalance, 
@@ -41,7 +42,7 @@ import {
   formatSourceAndVerification 
 } from '../utils/bankingDataFormatter';
 
-function SavingsAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompared }) {
+function SavingsAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompared: isComparedProp, compareQueue = null }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isWishlisted, toggleWishlist } = useWishlist();
@@ -51,12 +52,24 @@ function SavingsAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompar
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+
+  const isCompared = Array.isArray(compareQueue) && account
+    ? compareQueue.some(a => String(a.id || a.product_id) === String(account.id || account.product_id))
+    : Boolean(isComparedProp);
 
   const bankName = account?.bank_name || account?.bank || "Partner Bank";
   const accountName = account?.variant_name || account?.account_name || account?.accountName || "Savings Account";
   const interestRate = account?.interest_rate || account?.interestRate || "Information not available";
   const minimumBalance = account?.minimum_balance || account?.minimumBalance || "Information not available";
   const penalty = account?.non_maintenance_penalty || account?.nonMaintenanceCharges || "Information not available";
+
+  const cleanMinBalSeo = minimumBalance && !String(minimumBalance).toLowerCase().includes('not available')
+    ? (String(minimumBalance).includes('₹') || isNaN(Number(minimumBalance)) ? String(minimumBalance) : `₹${minimumBalance}`)
+    : '';
+  const cleanRateSeo = interestRate && !String(interestRate).toLowerCase().includes('not available')
+    ? String(interestRate)
+    : '';
 
   const seoTitle = account
     ? `${bankName} ${accountName} Savings Account | D.Card`
@@ -65,7 +78,7 @@ function SavingsAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompar
       : "Savings Account Details | D.Card";
 
   const seoDescription = account
-    ? `Explore ${bankName} ${accountName} Savings Account. Features: ${interestRate ? `${interestRate} interest, ` : ''}${minimumBalance ? `₹${minimumBalance} min balance, ` : ''}benefits, and eligibility on D.Card.`
+    ? `Explore ${bankName} ${accountName} Savings Account. Features: ${cleanRateSeo ? `${cleanRateSeo} interest, ` : ''}${cleanMinBalSeo ? `${cleanMinBalSeo} min balance, ` : ''}benefits, and eligibility on D.Card.`
     : "Explore features, interest rates, and minimum balance requirements for savings accounts on D.Card.";
 
   const seoSchema = account
@@ -834,7 +847,26 @@ function SavingsAccountDetailPage({ onSelectDebitCard, onToggleCompare, isCompar
             </span>
           </div>
         </div>
+        <div className="pt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setIsReportOpen(true)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+          >
+            <AlertCircle className="w-3.5 h-3.5" />
+            {isHindi ? 'गलत जानकारी रिपोर्ट करें' : 'Report incorrect data'}
+          </button>
+        </div>
       </div>
+
+      <ReportDataModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
+        entityType="savings_account"
+        entityId={String(account.product_id || account.id || id || '')}
+        entityName={`${bankName} ${accountName}`}
+        pageUrl={`/savings-accounts/${id}`}
+      />
     </main>
   );
 }

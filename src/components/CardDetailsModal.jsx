@@ -13,7 +13,7 @@ import { useScrollLock } from '../hooks/useScrollLock';
 const BANK_PROFILES = {
   "HDFC Bank": {
     overview: "HDFC Bank is India's leading private sector bank, renowned for its extensive domestic branch network and premium customer service ecosystems.",
-    trustScore: "9.8 / 10",
+    trustScore: "Not verified",
     topCards: ["EasyShop Platinum Debit Card"],
     pros: ["Highest network acceptance", "Strong lifestyle reward structures", "Excellent mobile app integration"],
     cons: ["Higher average balance requirement", "Strict lounge spend eligibility criteria"],
@@ -22,7 +22,7 @@ const BANK_PROFILES = {
   },
   "ICICI Bank": {
     overview: "ICICI Bank is a premier private sector bank in India, known for its technologically advanced digital platforms and massive merchant networks.",
-    trustScore: "9.6/10",
+    trustScore: "Not verified",
     topCards: ["Coral Debit Card", "Sapphiro Debit Card"],
     pros: ["Extensive online shopping discounts", "Best-in-class movie rewards (BOGO deals)", "Zero-maintenance virtual cards support"],
     cons: ["Slightly high card reissuance fees", "Confusing reward tiers structure"],
@@ -31,7 +31,7 @@ const BANK_PROFILES = {
   },
   "SBI": {
     overview: "State Bank of India is the country's largest public sector bank, boasting an unmatched rural-urban footprint and absolute capital security.",
-    trustScore: "9.5/10",
+    trustScore: "Not verified",
     topCards: ["Global International Debit Card", "Platinum International Debit Card"],
     pros: ["Lowest annual maintenance charges", "Widest ATM network footprint in India", "Beginner and student-friendly account linkage"],
     cons: ["Basic reward rates", "Slower customer support channels"],
@@ -40,7 +40,7 @@ const BANK_PROFILES = {
   },
   "Axis Bank": {
     overview: "Axis Bank is a high-growth private sector bank in India, particularly celebrated for its elite relationship programs (Burgundy & Priority Banking).",
-    trustScore: "9.7/10",
+    trustScore: "Not verified",
     topCards: ["Burgundy Debit Card", "Priority Debit Card"],
     pros: ["Ultra-high transaction limits on top tiers", "Premium concierge and lifestyle support", "Zero forex markup on elite cards"],
     cons: ["Extremely high balance relationships required for waivers", "Paid cards have high joining fee"],
@@ -305,19 +305,12 @@ function CardDetailsModal({ isOpen, onClose, card, compareQueue, toggleCompareQu
     }
   };
 
-  /* Dynamic Trust Score out of 10 */
-  const trustScore = useMemo(() => {
-    if (!card) return "7.5";
-    let score = 7.5;
-    if (card.dataConfidence === "Verified" || verificationStatus === "Verified") score += 1.5;
-    if (!card.verifyNote) score += 0.5;
-    if (officialSource) score += 0.5;
-    return score.toFixed(1);
-  }, [card, verificationStatus, officialSource]);
+  /* Trust Score: unsupported heuristic removed — display "Not verified" */
+  const trustScore = "Not verified";
 
-  /* Proprietary D.Card Score™ & Integrity Metric Engines */
+  /* Proprietary D.Card Score™ & Integrity Metric Engines (unsupported trustScore removed) */
   const scoreMetrics = useMemo(() => {
-    if (!card) return { dcardScore: 75, chargesScore: 75, benefitsScore: 75, trustScore: 75, risk: "Low" };
+    if (!card) return { dcardScore: null, chargesScore: null, benefitsScore: null, trustScore: null, risk: "Low" };
     // 1. Charges Score (45 to 98)
     let chargesScore = Math.round(98 - (annualFee / 35) - (minBalance / 9000));
     chargesScore = Math.min(98, Math.max(45, chargesScore));
@@ -332,9 +325,6 @@ function CardDetailsModal({ isOpen, onClose, card, compareQueue, toggleCompareQu
     let benefitsScore = Math.round(55 + (perksCount * 6.5));
     benefitsScore = Math.min(98, Math.max(50, benefitsScore));
 
-    // 3. Trust Score (60 to 98)
-    let trustScoreVal = verificationStatus === 'Verified' ? 95 : verificationStatus === 'Recently Updated' ? 88 : 72;
-
     // Hidden Charges Risk Assessment
     let risk = "Low";
     if (String(hiddenCharges || "").toLowerCase().includes("decline") || String(hiddenCharges || "").toLowerCase().includes("non-maintenance")) {
@@ -343,18 +333,14 @@ function CardDetailsModal({ isOpen, onClose, card, compareQueue, toggleCompareQu
       risk = "Medium";
     }
 
-    // Compute Overall D.Card Score™ (Weight: 35% charges, 35% benefits, 30% trust)
-    let overallScore = Math.round((chargesScore * 0.35) + (benefitsScore * 0.35) + (trustScoreVal * 0.3));
-    overallScore = Math.min(98, Math.max(50, overallScore));
-
     return {
-      dcardScore: overallScore,
+      dcardScore: null,
       chargesScore,
       benefitsScore,
-      trustScore: trustScoreVal,
+      trustScore: null,
       risk
     };
-  }, [card, annualFee, minBalance, loungeAccess, cashbackPct, contactless, fuelWaiver, verificationStatus, hiddenCharges]);
+  }, [card, annualFee, minBalance, loungeAccess, cashbackPct, contactless, fuelWaiver, hiddenCharges]);
 
   const bankProfile = BANK_PROFILES[bankName];
 
@@ -469,8 +455,8 @@ function CardDetailsModal({ isOpen, onClose, card, compareQueue, toggleCompareQu
               {/* D.Card Score Dial and Breakdown index */}
               <div className="w-full bg-white/5 p-4 rounded-2xl border border-white/10 text-left space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-secondary/15 border-2 border-secondary/35 flex items-center justify-center font-black text-secondary dark:text-roseGold text-sm shadow-inner flex-shrink-0">
-                    {scoreMetrics.dcardScore}
+                  <div className="w-12 h-12 rounded-full bg-secondary/15 border-2 border-secondary/35 flex items-center justify-center font-black text-secondary dark:text-roseGold text-[10px] text-center shadow-inner flex-shrink-0">
+                    {scoreMetrics.dcardScore !== null ? scoreMetrics.dcardScore : 'N/A'}
                   </div>
                   <div>
                     <h4 className="text-[10px] font-black text-roseGold tracking-widest uppercase">D.Card Score™</h4>
@@ -487,10 +473,10 @@ function CardDetailsModal({ isOpen, onClose, card, compareQueue, toggleCompareQu
                     <div key={stat.label}>
                       <div className="flex justify-between text-[8.5px] font-black text-slate-300">
                         <span>{stat.label}</span>
-                        <span>{stat.score}/100</span>
+                        <span>{stat.score !== null ? `${stat.score}/100` : 'Not verified'}</span>
                       </div>
                       <div className="w-full bg-white/10 h-1 rounded-full mt-0.5 overflow-hidden">
-                        <div className={`h-full ${stat.color}`} style={{ width: `${stat.score}%` }} />
+                        <div className={`h-full ${stat.color}`} style={{ width: stat.score !== null ? `${stat.score}%` : '0%' }} />
                       </div>
                     </div>
                   ))}
@@ -514,7 +500,7 @@ function CardDetailsModal({ isOpen, onClose, card, compareQueue, toggleCompareQu
               <div className="w-full space-y-3 pt-3 border-t border-blue-900/10">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-300">
                   <span className="flex items-center gap-1 text-emerald-400">✓ Verified Data</span>
-                  <span className="bg-slate-100/10 px-2 py-0.5 rounded text-[10px]">Trust Score: {trustScore}/10</span>
+                  <span className="bg-slate-100/10 px-2 py-0.5 rounded text-[10px]">Trust Score: {trustScore}</span>
                 </div>
                 <div className="w-full bg-slate-200/5 dark:bg-black/40 rounded-2xl p-3 border border-white/5 text-left text-[10px] leading-relaxed text-slate-400 font-semibold">
                   This card data is verified against official regulatory frameworks and bank guidelines. 

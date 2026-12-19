@@ -3291,12 +3291,12 @@ export const savingsAccounts = [
     ],
     "debit_card_relationships": [
       {
-        "card_id": "icici-coral-debit-card",
+        "card_id": "icici-bank-icici-coral-debit-card",
         "relationship": "provided",
         "verification_status": "verified"
       },
       {
-        "card_id": "icici-sapphiro-debit-card",
+        "card_id": "icici-bank-icici-sapphiro-debit-card",
         "relationship": "optional",
         "verification_status": "verified"
       },
@@ -3384,7 +3384,7 @@ export const savingsAccounts = [
     ],
     "debit_card_relationships": [
       {
-        "card_id": "icici-coral-debit-card",
+        "card_id": "icici-bank-icici-coral-debit-card",
         "relationship": "provided",
         "verification_status": "verified"
       }
