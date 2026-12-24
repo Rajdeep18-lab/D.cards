@@ -21,6 +21,7 @@ import DebitCardVisual from './DebitCardVisual';
 import BankLogo from './BankLogo';
 import { debitCards } from '../data/mockData';
 import { getMonthlySelection } from '../services/cardOfMonthService';
+import { useChristmasTheme } from '../context/ChristmasThemeContext';
 
 // ─── Icon map for benefit display ────────────────────────────────────────────
 
@@ -208,6 +209,7 @@ function buildDynamicSlide(selection, allCards) {
 
 export default function CardOfTheMonthBanner({ activeCardsList = [], onViewDetails }) {
   const navigate = useNavigate();
+  const { isChristmasActive } = useChristmasTheme();
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -492,7 +494,7 @@ export default function CardOfTheMonthBanner({ activeCardsList = [], onViewDetai
           {/* Model Commercial Photo with Smooth Gradient Blend */}
           <div className="w-full h-full block">
             <img
-              src="/assets/card-of-month-model.jpg"
+              src={isChristmasActive ? "/assets/christmas-card-of-month.jpg" : "/assets/card-of-month-model.jpg"}
               alt="D.CARD Featured Debit Card Lifestyle Traveler"
               width="820"
               height="1024"
