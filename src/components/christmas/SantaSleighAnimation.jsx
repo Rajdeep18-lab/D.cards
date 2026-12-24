@@ -17,9 +17,9 @@ const SantaSleighAnimation = memo(() => {
       aria-hidden="true"
       className="christmas-santa-track pointer-events-none select-none absolute top-1 sm:top-2 inset-x-0 h-10 sm:h-12 overflow-hidden z-20"
     >
-      <div className="christmas-santa-mover inline-flex items-center gap-1.5 will-change-transform">
-        {/* Subtle Golden & Snow Trail */}
-        <div className="w-10 sm:w-16 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#D6B66C]/70 to-[#FFFFFF]/90 mr-1" />
+      <div className="christmas-santa-mover inline-flex items-center gap-1 will-change-transform">
+        {/* Golden Sparkle & Snow Trail */}
+        <div className="w-16 sm:w-28 h-[3px] rounded-full bg-gradient-to-r from-transparent via-[#D6B66C]/80 to-[#FDE68A] mr-0.5 shadow-[0_0_8px_rgba(214,182,108,0.6)]" />
 
         {/* Original Lightweight SVG: Sleigh + Santa + Reindeer */}
         <svg
