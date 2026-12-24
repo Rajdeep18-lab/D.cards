@@ -52,7 +52,11 @@ const HeroVisual = memo(({ isMobile }) => {
                 : 'Make Smarter Banking Choices with D.CARD'}
             </h1>
 
-            <div className="w-12 h-1 rounded-full bg-[#A20D22]" />
+            <div className="flex items-center gap-3 w-full max-w-sm">
+              <div className="h-[1px] flex-1 bg-gradient-to-r from-[#A20D22]/50 to-[#D6B66C]/40" />
+              <span className="text-[#D6B66C] text-sm select-none">❄</span>
+              <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#D6B66C]/40" />
+            </div>
 
             <p className="max-w-xl text-base sm:text-lg text-[#45534D] dark:text-[#D6C7C2] leading-relaxed font-sans font-normal text-left">
               {isHindi
@@ -61,20 +65,22 @@ const HeroVisual = memo(({ isMobile }) => {
             </p>
 
             {/* Christmas CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-lg">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-xl">
               <button
                 onClick={handleSavingsClick}
-                className="flex-1 px-6 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+                className="px-7 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] whitespace-nowrap group"
               >
-                <span>{isHindi ? 'बैंकिंग उत्पाद देखें →' : 'Explore Banking Products →'}</span>
+                <span>{isHindi ? 'बैंकिंग उत्पाद देखें' : 'Explore Banking Products'}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
 
               <button
                 onClick={handleCardsClick}
-                className="flex-1 px-6 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#800E20] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#A20D22]/40 dark:border-[#D6B66C]/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+                className="px-7 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#17231E] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#D6B66C]/70 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] whitespace-nowrap group"
               >
-                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C] shrink-0" />
                 <span>{isHindi ? 'डेबिट कार्ड्स तुलना करें' : 'Compare Debit Cards'}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#A20D22] group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
             </div>
 
@@ -222,7 +228,11 @@ function HeroSection({ query = '', setQuery = () => {}, onSearchSubmit = null, o
                 : 'Make Smarter Banking Choices with D.CARD'}
             </h1>
 
-            <div className="w-12 h-1 rounded-full bg-[#A20D22]" />
+            <div className="flex items-center gap-3 w-full max-w-sm">
+              <div className="h-[1px] flex-1 bg-gradient-to-r from-[#A20D22]/50 to-[#D6B66C]/40" />
+              <span className="text-[#D6B66C] text-sm select-none">❄</span>
+              <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#D6B66C]/40" />
+            </div>
 
             <p className="max-w-xl text-base sm:text-lg text-[#45534D] dark:text-[#D6C7C2] leading-relaxed font-sans font-normal text-left">
               {isHindi
@@ -231,20 +241,22 @@ function HeroSection({ query = '', setQuery = () => {}, onSearchSubmit = null, o
             </p>
 
             {/* Christmas CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-lg">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-xl">
               <button
                 onClick={handleSavingsClick}
-                className="flex-1 px-6 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+                className="px-7 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] whitespace-nowrap group"
               >
-                <span>{isHindi ? 'बैंकिंग उत्पाद देखें →' : 'Explore Banking Products →'}</span>
+                <span>{isHindi ? 'बैंकिंग उत्पाद देखें' : 'Explore Banking Products'}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
 
               <button
                 onClick={handleCardsClick}
-                className="flex-1 px-6 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#800E20] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#A20D22]/40 dark:border-[#D6B66C]/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+                className="px-7 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#17231E] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#D6B66C]/70 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] whitespace-nowrap group"
               >
-                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C] shrink-0" />
                 <span>{isHindi ? 'डेबिट कार्ड्स तुलना करें' : 'Compare Debit Cards'}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#A20D22] group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
             </div>
 
@@ -359,7 +371,11 @@ function HeroSection({ query = '', setQuery = () => {}, onSearchSubmit = null, o
                 : 'Make Smarter Banking Choices with D.CARD'}
             </h1>
 
-            <div className="w-12 h-1 rounded-full bg-[#A20D22]" />
+            <div className="flex items-center gap-3 w-full max-w-sm">
+              <div className="h-[1px] flex-1 bg-gradient-to-r from-[#A20D22]/50 to-[#D6B66C]/40" />
+              <span className="text-[#D6B66C] text-sm select-none">❄</span>
+              <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#D6B66C]/40" />
+            </div>
 
             <p className="max-w-xl text-base sm:text-lg text-[#45534D] dark:text-[#D6C7C2] leading-relaxed font-sans font-normal text-left">
               {isHindi
@@ -368,20 +384,22 @@ function HeroSection({ query = '', setQuery = () => {}, onSearchSubmit = null, o
             </p>
 
             {/* Christmas CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-lg">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-xl">
               <button
                 onClick={handleSavingsClick}
-                className="flex-1 px-6 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+                className="px-7 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] whitespace-nowrap group"
               >
-                <span>{isHindi ? 'बैंकिंग उत्पाद देखें →' : 'Explore Banking Products →'}</span>
+                <span>{isHindi ? 'बैंकिंग उत्पाद देखें' : 'Explore Banking Products'}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
 
               <button
                 onClick={handleCardsClick}
-                className="flex-1 px-6 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#800E20] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#A20D22]/40 dark:border-[#D6B66C]/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+                className="px-7 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#17231E] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#D6B66C]/70 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] whitespace-nowrap group"
               >
-                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C] shrink-0" />
                 <span>{isHindi ? 'डेबिट कार्ड्स तुलना करें' : 'Compare Debit Cards'}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#A20D22] group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
             </div>
 

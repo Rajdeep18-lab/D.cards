@@ -524,8 +524,33 @@ export default function FindMyBankPage() {
             </div>
           </div>
 
+          {/* Search Mode Tabs (City & Area | IFSC Lookup | PIN Code) */}
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            {[
+              { id: 'city', label: isHindi ? 'शहर और क्षेत्र' : 'City & Area' },
+              { id: 'ifsc', label: isHindi ? 'IFSC खोज' : 'IFSC Lookup' },
+              { id: 'pin', label: isHindi ? 'पिन कोड' : 'PIN Code' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setSearchMode(tab.id);
+                  if (searchInputRef.current) searchInputRef.current.focus();
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                  searchMode === tab.id
+                    ? 'bg-[#006B50] text-white border-[#006B50] shadow-xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#006B50]/50'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Search Bar & Geolocation Trigger */}
-          <div className="mt-8 flex flex-col md:flex-row items-stretch md:items-center gap-3 max-w-4xl">
+          <div className="mt-3 flex flex-col md:flex-row items-stretch md:items-center gap-3 max-w-4xl">
             {/* Search Input Form with Autocomplete */}
             <form onSubmit={handleManualSearch} className="relative flex-1">
               <div className="relative flex items-center">
