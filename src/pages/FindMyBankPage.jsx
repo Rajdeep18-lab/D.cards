@@ -694,8 +694,29 @@ export default function FindMyBankPage() {
             </motion.div>
           )}
 
+          {/* Region Filter Pills matching reference design */}
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mr-1">
+              {isHindi ? 'क्षेत्र:' : 'Region:'}
+            </span>
+            {['All India', 'North', 'West', 'South', 'East', 'Central'].map((region) => (
+              <button
+                key={region}
+                type="button"
+                onClick={() => setSelectedRegion(region)}
+                className={`px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                  selectedRegion === region
+                    ? 'bg-[#A20D22]/10 text-[#800E20] border-[#A20D22]/50 shadow-2xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-[#A20D22]/40'
+                }`}
+              >
+                {region}
+              </button>
+            ))}
+          </div>
+
           {/* Quick Preset Cities for 1-Click Verification */}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mr-1">
               {t('findBanks.popularHubs', 'Popular Hubs:')}
             </span>
@@ -938,6 +959,21 @@ export default function FindMyBankPage() {
                   ? 'सभी 297 शाखा निर्देशांक, IFSC कोड और पते आधिकारिक बैंक सूचियों और RBI रजिस्ट्रियों से सत्यापित हैं।'
                   : 'All 297 branch coordinates, IFSC codes, and addresses are verified against official bank directories and RBI registries.'}
               </div>
+
+              {/* Full-Width Reset Filters Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedBank('All Banks');
+                  setRadiusKm(10);
+                  setTypeFilter('All');
+                  setSelectedRegion('All India');
+                  setActiveSearchContext(null);
+                }}
+                className="w-full py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                {t('findBanks.resetFilters', 'Reset Filters')}
+              </button>
             </div>
           </div>
 
@@ -1013,6 +1049,22 @@ export default function FindMyBankPage() {
                       ? `${locationTitle} के ${radiusKm} किमी के दायरे में ${selectedBank} शाखाएं प्रदर्शित` 
                       : `Showing ${selectedBank} branches within ${radiusKm} km of ${locationTitle}`)}
               </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {isHindi ? 'क्रम:' : 'Sort by:'}
+              </span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort branches"
+                className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 outline-none focus:border-[#006B50] cursor-pointer"
+              >
+                <option value="nearest">{isHindi ? 'निकटतम' : 'Nearest'}</option>
+                <option value="bank">{isHindi ? 'बैंक नाम (A-Z)' : 'Bank Name (A–Z)'}</option>
+                <option value="name">{isHindi ? 'शाखा नाम (A-Z)' : 'Branch Name (A–Z)'}</option>
+              </select>
             </div>
 
             {/* Quick Bank Summary Badge */}
