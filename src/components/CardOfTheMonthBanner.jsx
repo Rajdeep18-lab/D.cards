@@ -500,7 +500,11 @@ export default function CardOfTheMonthBanner({ activeCardsList = [], onViewDetai
               height="1024"
               decoding="async"
               fetchpriority="high"
-              className="w-full h-full object-cover object-top max-h-[380px] sm:max-h-[440px] lg:max-h-full filter contrast-[1.03]"
+              className={
+                isChristmasActive
+                  ? "w-full h-full object-contain bg-[#0B1426] max-h-[380px] sm:max-h-[440px] lg:max-h-full filter contrast-[1.03]"
+                  : "w-full h-full object-cover object-top max-h-[380px] sm:max-h-[440px] lg:max-h-full filter contrast-[1.03]"
+              }
             />
           </div>
 
