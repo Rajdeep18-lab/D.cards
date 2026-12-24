@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-24T17:08:06.461Z",
+  "layer": "branches",
+  "datasetMeta": {
+    "primaryCandidate": "https://yashveeeeeeer.github.io/india-geodata/datasets/economy-banking-outlets/",
+    "alternative": "https://huggingface.co/datasets/therajasekhar/india-public-banking",
+    "officialReference": "https://data.rbi.org.in/",
+    "crs": "EPSG:4326",
+    "referencePeriod": "2025",
+    "attribution": "Reserve Bank of India (RBI) Banking Outlet Locator / Open Data via Indian Open Maps"
+  },
+  "existingVerifiedCount": 297,
+  "totalIncoming": 297,
+  "validCoordinates": 297,
+  "invalidCoordinates": 0,
+  "duplicatesSkipped": 0,
+  "protectedOfficialSkipped": 297,
+  "newLocations": 0,
+  "updatedLocations": 0,
+  "pendingVerification": 0,
+  "sampleNew": []
+}
