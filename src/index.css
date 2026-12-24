@@ -597,3 +597,9 @@ html.christmas-mode [class*="ring-emerald-"],
 html.christmas-mode [class*="ring-green-"] {
   --tw-ring-color: rgba(162, 13, 34, 0.3) !important;
 }
+
+/* Christmas Red checkboxes & radio inputs (Find My Bank, Filters, etc.) */
+html.christmas-mode input[type="checkbox"],
+html.christmas-mode input[type="radio"] {
+  accent-color: #A20D22 !important;
+}
