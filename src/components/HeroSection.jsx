@@ -11,6 +11,8 @@ import {
 import GlobalSearchInput from './GlobalSearchInput';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
+import { useChristmasTheme } from '../context/ChristmasThemeContext';
+import SantaSleighAnimation from './christmas/SantaSleighAnimation';
 
 /**
  * HeroVisual (Right Column)
@@ -21,6 +23,124 @@ import { useLanguage } from '../context/LanguageContext';
  */
 const HeroVisual = memo(({ isMobile }) => {
   const shouldReduceMotion = useReducedMotion();
+
+  if (isChristmasActive) {
+    return (
+      <section
+        id="home"
+        className="relative z-30 px-4 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-16 md:pb-14 bg-gradient-to-b from-[#F7F3ED] via-[#FFFFFF] to-[#F7F3ED] dark:from-[#120A0D] dark:via-[#181014] dark:to-[#120A0D] border-b border-[#D6B66C]/35 overflow-hidden"
+      >
+        {/* Animated Santa Claus & Sleigh at upper edge */}
+        <SantaSleighAnimation />
+
+        <div className="mx-auto max-w-7xl relative z-20 flex flex-col lg:flex-row items-center gap-8 lg:gap-12 text-left">
+          {/* ── Left Column: Christmas Greeting, Serif Headline, CTAs & Search ── */}
+          <div className="flex-1 flex flex-col items-start w-full space-y-5">
+            <div className="inline-flex items-center gap-2 select-none">
+              <span
+                className="text-2xl sm:text-3xl font-bold text-[#A20D22] dark:text-[#F43F5E] italic tracking-tight"
+                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+              >
+                {isHindi ? 'इस क्रिसमस,' : 'This Christmas,'}
+              </span>
+              <Sparkles className="w-5 h-5 text-[#D6B66C] animate-pulse" />
+            </div>
+
+            <h1 className="w-full text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.08] tracking-tight font-serif text-[#17231E] dark:text-[#F7F3ED] text-left">
+              {isHindi
+                ? 'D.CARD के साथ समझदारी से बैंकिंग चुनें'
+                : 'Make Smarter Banking Choices with D.CARD'}
+            </h1>
+
+            <div className="w-12 h-1 rounded-full bg-[#A20D22]" />
+
+            <p className="max-w-xl text-base sm:text-lg text-[#45534D] dark:text-[#D6C7C2] leading-relaxed font-sans font-normal text-left">
+              {isHindi
+                ? 'डेबिट कार्ड, बचत खाते और चालू खातों की तुलना करें, चुनें और खोजें — एक ही स्थान पर।'
+                : 'Compare, choose and discover debit cards, savings accounts and current accounts — all in one place.'}
+            </p>
+
+            {/* Christmas CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-lg">
+              <button
+                onClick={handleSavingsClick}
+                className="flex-1 px-6 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+              >
+                <span>{isHindi ? 'बैंकिंग उत्पाद देखें →' : 'Explore Banking Products →'}</span>
+              </button>
+
+              <button
+                onClick={handleCardsClick}
+                className="flex-1 px-6 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#800E20] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#A20D22]/40 dark:border-[#D6B66C]/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+              >
+                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                <span>{isHindi ? 'डेबिट कार्ड्स तुलना करें' : 'Compare Debit Cards'}</span>
+              </button>
+            </div>
+
+            {/* Global Search Input */}
+            <div className="w-full max-w-lg select-none relative z-50 pt-1">
+              <GlobalSearchInput
+                query={query}
+                setQuery={setQuery}
+                onSearchSubmit={onSearchSubmit}
+                onViewDetails={onViewDetails}
+              />
+            </div>
+          </div>
+
+          {/* ── Right Column: Festive Christmas D.CARD Promotional Illustration ── */}
+          <div className="flex-1 relative w-full mt-4 lg:mt-0 select-none max-w-[540px] lg:max-w-[580px] mx-auto flex items-center justify-center">
+            <div className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
+              <div className="w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] rounded-full bg-gradient-to-tr from-[#D6B66C]/20 via-[#A20D22]/10 to-transparent blur-[70px]" />
+            </div>
+            <img
+              src="/assets/christmas-hero-card.png"
+              alt="D.CARD Christmas Edition promotional illustration featuring festive gift box, Santa hat, and Christmas tree"
+              width="864"
+              height="711"
+              fetchpriority="high"
+              decoding="async"
+              className="relative z-10 w-full h-auto max-h-[420px] sm:max-h-[480px] lg:max-h-[520px] object-contain drop-shadow-md select-none pointer-events-none"
+            />
+          </div>
+        </div>
+
+        {/* ── Bottom Feature Highlights Strip (Matching Reference) ── */}
+        <div className="mx-auto max-w-6xl mt-10 pt-6 border-t border-[#D6B66C]/30 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 relative z-20">
+          {[
+            { icon: CreditCard, label: isHindi ? 'शीर्ष बैंकों की तुलना' : 'Compare Top Banks' },
+            { icon: Sparkles, label: isHindi ? 'मुख्य लाभ जांचें' : 'Check Key Benefits' },
+            { icon: Landmark, label: isHindi ? 'शुल्क और फीस जानें' : 'Know Charges & Fees' },
+            { icon: ArrowRight, label: isHindi ? 'सही निर्णय लें' : 'Make Informed Decisions' }
+          ].map((item, idx) => {
+            const IconComp = item.icon;
+            return (
+              <div key={idx} className="flex items-center gap-3 text-left">
+                <div className="w-9 h-9 rounded-xl bg-[#A20D22]/10 dark:bg-[#A20D22]/25 border border-[#A20D22]/20 flex items-center justify-center shrink-0">
+                  <IconComp className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                </div>
+                <span className="text-xs sm:text-sm font-semibold text-[#17231E] dark:text-[#F7F3ED]">
+                  {item.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ── Fixed Floating Bottom-Right D.CARD AI Assistance Pill ── */}
+        <Link
+          to="/ai-advisor"
+          className="fixed bottom-6 right-6 z-40 hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white border border-[#D6B66C]/50 shadow-lg hover:scale-105 transition-all text-xs font-bold select-none cursor-pointer group"
+          title="D.CARD AI Assistance"
+        >
+          <Bot className="w-4 h-4 text-[#D6B66C] group-hover:rotate-12 transition-transform" />
+          <span>{isHindi ? 'डी.कार्ड एआई सहायता' : 'D.CARD AI Assistance'}</span>
+          <Sparkles className="w-3.5 h-3.5 text-[#D6B66C] animate-pulse" />
+        </Link>
+      </section>
+    );
+  }
 
   return (
     <div className="flex-1 relative w-full mt-6 lg:mt-0 select-none max-w-[560px] lg:max-w-[580px] xl:max-w-[620px] mx-auto flex items-center justify-center">
@@ -60,6 +180,7 @@ function HeroSection({ query = '', setQuery = () => {}, onSearchSubmit = null, o
   const navigate = useNavigate();
   const { user, openAuthModal } = useAuth();
   const { t, isHindi } = useLanguage();
+  const { isChristmasActive } = useChristmasTheme();
   const [searchVal, setSearchVal] = useState(query);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -73,7 +194,125 @@ function HeroSection({ query = '', setQuery = () => {}, onSearchSubmit = null, o
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    if (isChristmasActive) {
+    return (
+      <section
+        id="home"
+        className="relative z-30 px-4 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-16 md:pb-14 bg-gradient-to-b from-[#F7F3ED] via-[#FFFFFF] to-[#F7F3ED] dark:from-[#120A0D] dark:via-[#181014] dark:to-[#120A0D] border-b border-[#D6B66C]/35 overflow-hidden"
+      >
+        {/* Animated Santa Claus & Sleigh at upper edge */}
+        <SantaSleighAnimation />
+
+        <div className="mx-auto max-w-7xl relative z-20 flex flex-col lg:flex-row items-center gap-8 lg:gap-12 text-left">
+          {/* ── Left Column: Christmas Greeting, Serif Headline, CTAs & Search ── */}
+          <div className="flex-1 flex flex-col items-start w-full space-y-5">
+            <div className="inline-flex items-center gap-2 select-none">
+              <span
+                className="text-2xl sm:text-3xl font-bold text-[#A20D22] dark:text-[#F43F5E] italic tracking-tight"
+                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+              >
+                {isHindi ? 'इस क्रिसमस,' : 'This Christmas,'}
+              </span>
+              <Sparkles className="w-5 h-5 text-[#D6B66C] animate-pulse" />
+            </div>
+
+            <h1 className="w-full text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.08] tracking-tight font-serif text-[#17231E] dark:text-[#F7F3ED] text-left">
+              {isHindi
+                ? 'D.CARD के साथ समझदारी से बैंकिंग चुनें'
+                : 'Make Smarter Banking Choices with D.CARD'}
+            </h1>
+
+            <div className="w-12 h-1 rounded-full bg-[#A20D22]" />
+
+            <p className="max-w-xl text-base sm:text-lg text-[#45534D] dark:text-[#D6C7C2] leading-relaxed font-sans font-normal text-left">
+              {isHindi
+                ? 'डेबिट कार्ड, बचत खाते और चालू खातों की तुलना करें, चुनें और खोजें — एक ही स्थान पर।'
+                : 'Compare, choose and discover debit cards, savings accounts and current accounts — all in one place.'}
+            </p>
+
+            {/* Christmas CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-lg">
+              <button
+                onClick={handleSavingsClick}
+                className="flex-1 px-6 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+              >
+                <span>{isHindi ? 'बैंकिंग उत्पाद देखें →' : 'Explore Banking Products →'}</span>
+              </button>
+
+              <button
+                onClick={handleCardsClick}
+                className="flex-1 px-6 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#800E20] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#A20D22]/40 dark:border-[#D6B66C]/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+              >
+                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                <span>{isHindi ? 'डेबिट कार्ड्स तुलना करें' : 'Compare Debit Cards'}</span>
+              </button>
+            </div>
+
+            {/* Global Search Input */}
+            <div className="w-full max-w-lg select-none relative z-50 pt-1">
+              <GlobalSearchInput
+                query={query}
+                setQuery={setQuery}
+                onSearchSubmit={onSearchSubmit}
+                onViewDetails={onViewDetails}
+              />
+            </div>
+          </div>
+
+          {/* ── Right Column: Festive Christmas D.CARD Promotional Illustration ── */}
+          <div className="flex-1 relative w-full mt-4 lg:mt-0 select-none max-w-[540px] lg:max-w-[580px] mx-auto flex items-center justify-center">
+            <div className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
+              <div className="w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] rounded-full bg-gradient-to-tr from-[#D6B66C]/20 via-[#A20D22]/10 to-transparent blur-[70px]" />
+            </div>
+            <img
+              src="/assets/christmas-hero-card.png"
+              alt="D.CARD Christmas Edition promotional illustration featuring festive gift box, Santa hat, and Christmas tree"
+              width="864"
+              height="711"
+              fetchpriority="high"
+              decoding="async"
+              className="relative z-10 w-full h-auto max-h-[420px] sm:max-h-[480px] lg:max-h-[520px] object-contain drop-shadow-md select-none pointer-events-none"
+            />
+          </div>
+        </div>
+
+        {/* ── Bottom Feature Highlights Strip (Matching Reference) ── */}
+        <div className="mx-auto max-w-6xl mt-10 pt-6 border-t border-[#D6B66C]/30 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 relative z-20">
+          {[
+            { icon: CreditCard, label: isHindi ? 'शीर्ष बैंकों की तुलना' : 'Compare Top Banks' },
+            { icon: Sparkles, label: isHindi ? 'मुख्य लाभ जांचें' : 'Check Key Benefits' },
+            { icon: Landmark, label: isHindi ? 'शुल्क और फीस जानें' : 'Know Charges & Fees' },
+            { icon: ArrowRight, label: isHindi ? 'सही निर्णय लें' : 'Make Informed Decisions' }
+          ].map((item, idx) => {
+            const IconComp = item.icon;
+            return (
+              <div key={idx} className="flex items-center gap-3 text-left">
+                <div className="w-9 h-9 rounded-xl bg-[#A20D22]/10 dark:bg-[#A20D22]/25 border border-[#A20D22]/20 flex items-center justify-center shrink-0">
+                  <IconComp className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                </div>
+                <span className="text-xs sm:text-sm font-semibold text-[#17231E] dark:text-[#F7F3ED]">
+                  {item.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ── Fixed Floating Bottom-Right D.CARD AI Assistance Pill ── */}
+        <Link
+          to="/ai-advisor"
+          className="fixed bottom-6 right-6 z-40 hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white border border-[#D6B66C]/50 shadow-lg hover:scale-105 transition-all text-xs font-bold select-none cursor-pointer group"
+          title="D.CARD AI Assistance"
+        >
+          <Bot className="w-4 h-4 text-[#D6B66C] group-hover:rotate-12 transition-transform" />
+          <span>{isHindi ? 'डी.कार्ड एआई सहायता' : 'D.CARD AI Assistance'}</span>
+          <Sparkles className="w-3.5 h-3.5 text-[#D6B66C] animate-pulse" />
+        </Link>
+      </section>
+    );
+  }
+
+  return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   const handleSavingsClick = () => {
@@ -91,6 +330,124 @@ function HeroSection({ query = '', setQuery = () => {}, onSearchSubmit = null, o
       navigate('/cards');
     }
   };
+
+  if (isChristmasActive) {
+    return (
+      <section
+        id="home"
+        className="relative z-30 px-4 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-16 md:pb-14 bg-gradient-to-b from-[#F7F3ED] via-[#FFFFFF] to-[#F7F3ED] dark:from-[#120A0D] dark:via-[#181014] dark:to-[#120A0D] border-b border-[#D6B66C]/35 overflow-hidden"
+      >
+        {/* Animated Santa Claus & Sleigh at upper edge */}
+        <SantaSleighAnimation />
+
+        <div className="mx-auto max-w-7xl relative z-20 flex flex-col lg:flex-row items-center gap-8 lg:gap-12 text-left">
+          {/* ── Left Column: Christmas Greeting, Serif Headline, CTAs & Search ── */}
+          <div className="flex-1 flex flex-col items-start w-full space-y-5">
+            <div className="inline-flex items-center gap-2 select-none">
+              <span
+                className="text-2xl sm:text-3xl font-bold text-[#A20D22] dark:text-[#F43F5E] italic tracking-tight"
+                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+              >
+                {isHindi ? 'इस क्रिसमस,' : 'This Christmas,'}
+              </span>
+              <Sparkles className="w-5 h-5 text-[#D6B66C] animate-pulse" />
+            </div>
+
+            <h1 className="w-full text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.08] tracking-tight font-serif text-[#17231E] dark:text-[#F7F3ED] text-left">
+              {isHindi
+                ? 'D.CARD के साथ समझदारी से बैंकिंग चुनें'
+                : 'Make Smarter Banking Choices with D.CARD'}
+            </h1>
+
+            <div className="w-12 h-1 rounded-full bg-[#A20D22]" />
+
+            <p className="max-w-xl text-base sm:text-lg text-[#45534D] dark:text-[#D6C7C2] leading-relaxed font-sans font-normal text-left">
+              {isHindi
+                ? 'डेबिट कार्ड, बचत खाते और चालू खातों की तुलना करें, चुनें और खोजें — एक ही स्थान पर।'
+                : 'Compare, choose and discover debit cards, savings accounts and current accounts — all in one place.'}
+            </p>
+
+            {/* Christmas CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full max-w-lg">
+              <button
+                onClick={handleSavingsClick}
+                className="flex-1 px-6 py-3.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white text-xs sm:text-sm font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+              >
+                <span>{isHindi ? 'बैंकिंग उत्पाद देखें →' : 'Explore Banking Products →'}</span>
+              </button>
+
+              <button
+                onClick={handleCardsClick}
+                className="flex-1 px-6 py-3.5 rounded-full bg-white hover:bg-[#F7F3ED] dark:bg-[#1C1216] dark:hover:bg-[#26181D] text-[#800E20] dark:text-[#F7F3ED] text-xs sm:text-sm font-bold tracking-wide shadow-sm hover:shadow-md border border-[#A20D22]/40 dark:border-[#D6B66C]/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 min-h-[48px] group"
+              >
+                <CreditCard className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                <span>{isHindi ? 'डेबिट कार्ड्स तुलना करें' : 'Compare Debit Cards'}</span>
+              </button>
+            </div>
+
+            {/* Global Search Input */}
+            <div className="w-full max-w-lg select-none relative z-50 pt-1">
+              <GlobalSearchInput
+                query={query}
+                setQuery={setQuery}
+                onSearchSubmit={onSearchSubmit}
+                onViewDetails={onViewDetails}
+              />
+            </div>
+          </div>
+
+          {/* ── Right Column: Festive Christmas D.CARD Promotional Illustration ── */}
+          <div className="flex-1 relative w-full mt-4 lg:mt-0 select-none max-w-[540px] lg:max-w-[580px] mx-auto flex items-center justify-center">
+            <div className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
+              <div className="w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] rounded-full bg-gradient-to-tr from-[#D6B66C]/20 via-[#A20D22]/10 to-transparent blur-[70px]" />
+            </div>
+            <img
+              src="/assets/christmas-hero-card.png"
+              alt="D.CARD Christmas Edition promotional illustration featuring festive gift box, Santa hat, and Christmas tree"
+              width="864"
+              height="711"
+              fetchpriority="high"
+              decoding="async"
+              className="relative z-10 w-full h-auto max-h-[420px] sm:max-h-[480px] lg:max-h-[520px] object-contain drop-shadow-md select-none pointer-events-none"
+            />
+          </div>
+        </div>
+
+        {/* ── Bottom Feature Highlights Strip (Matching Reference) ── */}
+        <div className="mx-auto max-w-6xl mt-10 pt-6 border-t border-[#D6B66C]/30 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 relative z-20">
+          {[
+            { icon: CreditCard, label: isHindi ? 'शीर्ष बैंकों की तुलना' : 'Compare Top Banks' },
+            { icon: Sparkles, label: isHindi ? 'मुख्य लाभ जांचें' : 'Check Key Benefits' },
+            { icon: Landmark, label: isHindi ? 'शुल्क और फीस जानें' : 'Know Charges & Fees' },
+            { icon: ArrowRight, label: isHindi ? 'सही निर्णय लें' : 'Make Informed Decisions' }
+          ].map((item, idx) => {
+            const IconComp = item.icon;
+            return (
+              <div key={idx} className="flex items-center gap-3 text-left">
+                <div className="w-9 h-9 rounded-xl bg-[#A20D22]/10 dark:bg-[#A20D22]/25 border border-[#A20D22]/20 flex items-center justify-center shrink-0">
+                  <IconComp className="w-4 h-4 text-[#A20D22] dark:text-[#D6B66C]" />
+                </div>
+                <span className="text-xs sm:text-sm font-semibold text-[#17231E] dark:text-[#F7F3ED]">
+                  {item.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ── Fixed Floating Bottom-Right D.CARD AI Assistance Pill ── */}
+        <Link
+          to="/ai-advisor"
+          className="fixed bottom-6 right-6 z-40 hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#A20D22] hover:bg-[#800E20] text-white border border-[#D6B66C]/50 shadow-lg hover:scale-105 transition-all text-xs font-bold select-none cursor-pointer group"
+          title="D.CARD AI Assistance"
+        >
+          <Bot className="w-4 h-4 text-[#D6B66C] group-hover:rotate-12 transition-transform" />
+          <span>{isHindi ? 'डी.कार्ड एआई सहायता' : 'D.CARD AI Assistance'}</span>
+          <Sparkles className="w-3.5 h-3.5 text-[#D6B66C] animate-pulse" />
+        </Link>
+      </section>
+    );
+  }
 
   return (
     <section 

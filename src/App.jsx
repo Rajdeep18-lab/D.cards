@@ -9,6 +9,8 @@ import Footer from "./components/Footer";
 import AuthModal from "./components/AuthModal";
 import WebsiteDisclaimerModal from "./components/WebsiteDisclaimerModal";
 import FestiveWelcomeModal from "./components/festive/FestiveWelcomeModal";
+import { ChristmasThemeProvider } from "./context/ChristmasThemeContext";
+import SnowfallAnimation from "./components/christmas/SnowfallAnimation";
 
 import PageLoadingFallback from "./components/PageLoadingFallback";
 
@@ -1419,8 +1421,11 @@ function App() {
               <BrowserRouter>
                 <LocationProvider>
                   <FestivalThemeProvider>
-                    <AppContent />
-                    <FestivalThemePreviewBar />
+                    <ChristmasThemeProvider>
+                      <SnowfallAnimation />
+                      <AppContent />
+                      <FestivalThemePreviewBar />
+                    </ChristmasThemeProvider>
                   </FestivalThemeProvider>
                 </LocationProvider>
               </BrowserRouter>

@@ -342,3 +342,203 @@
   animation-play-state: paused;
 }
 
+
+
+/* ==========================================================================
+   D.CARD CHRISTMAS EDITION (Auto-expires Dec 25, 2026 23:59:59 IST)
+   ========================================================================== */
+html.christmas-mode {
+  --bg-primary:       #F7F3ED;
+  --bg-secondary:     #FFFFFF;
+  --text-primary:     #17231E;
+  --text-soft:        #45534D;
+  --text-muted:       #6B7A72;
+  --color-royal-blue: #A20D22;
+  --color-deep-purple:#800E20;
+  --color-gold:       #D6B66C;
+  --color-gold-light: #FDF8EC;
+  --border-color:     rgba(214, 182, 108, 0.38);
+  --bg-card:          #FFFFFF;
+  --bg-card-hover:    #FCF9F4;
+  --bg-section:       #F7F3ED;
+  --bg-chip:          rgba(162, 13, 34, 0.08);
+  --border-subtle:    rgba(214, 182, 108, 0.35);
+  --card-shadow:      0 10px 30px rgba(128, 14, 32, 0.07);
+  --accent:           #A20D22;
+  --accent-navy:      #800E20;
+  --accent-bright:    #087A58;
+}
+
+html.christmas-mode.dark {
+  --bg-primary:       #120A0D;
+  --bg-secondary:     #1C1115;
+  --text-primary:     #F7F3ED;
+  --text-soft:        #D6C7C2;
+  --text-muted:       #A08E88;
+  --color-royal-blue: #D6B66C;
+  --color-deep-purple:#A20D22;
+  --border-color:     rgba(214, 182, 108, 0.25);
+  --bg-card:          #1C1115;
+  --bg-card-hover:    #25161B;
+  --bg-section:       #120A0D;
+}
+
+@keyframes christmas-snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 16px), 50vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 105vh, 0);
+  }
+}
+
+@keyframes christmas-santa-ride {
+  0% {
+    transform: translate3d(-180px, 2px, 0);
+  }
+  50% {
+    transform: translate3d(50vw, -3px, 0);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 180px), 2px, 0);
+  }
+}
+
+.christmas-santa-mover {
+  animation: christmas-santa-ride 20s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snowfall,
+  .christmas-santa-track {
+    display: none !important;
+  }
+  .christmas-snowflake,
+  .christmas-santa-mover {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   GLOBAL CHRISTMAS EDITION COMPONENT & UTILITY OVERRIDES
+   Transforms all internal pages, Navbar, Footer, Cards, Modals & Filters
+   while html.christmas-mode is active (auto-reverts Dec 26, 2026 00:00 IST)
+   ========================================================================== */
+html.christmas-mode body {
+  background-color: #F7F3ED !important;
+  color: #17231E;
+}
+
+html.christmas-mode.dark body {
+  background-color: #120A0D !important;
+  color: #F7F3ED;
+}
+
+/* Primary Emerald Buttons & Badges -> Christmas Red (#A20D22) & Burgundy (#800E20) */
+html.christmas-mode .bg-\[\#006B50\],
+html.christmas-mode .bg-emerald-600,
+html.christmas-mode .bg-emerald-700 {
+  background-color: #A20D22 !important;
+}
+
+html.christmas-mode .hover\:bg-\[\#064E3B\]:hover,
+html.christmas-mode .hover\:bg-\[\#006B50\]:hover,
+html.christmas-mode .hover\:bg-emerald-700:hover {
+  background-color: #800E20 !important;
+}
+
+html.christmas-mode .bg-\[\#064E3B\] {
+  background-color: #800E20 !important;
+}
+
+/* Warm Cream & Soft Sage Surfaces -> Christmas Cream (#F7F3ED) & Champagne Tint */
+html.christmas-mode .bg-\[\#FAF9F4\] {
+  background-color: #F7F3ED !important;
+}
+
+html.christmas-mode .bg-\[\#EEF4EE\] {
+  background-color: #FDF8EC !important;
+}
+
+/* Borders -> Champagne Gold (#D6B66C) */
+html.christmas-mode .border-\[\#DCE9E1\] {
+  border-color: rgba(214, 182, 108, 0.38) !important;
+}
+
+/* Emerald Text Accents -> Christmas Red (#A20D22) */
+html.christmas-mode .text-\[\#006B50\],
+html.christmas-mode .text-emerald-600,
+html.christmas-mode .text-emerald-700 {
+  color: #A20D22 !important;
+}
+
+html.christmas-mode.dark .text-\[\#006B50\],
+html.christmas-mode.dark .text-emerald-400 {
+  color: #D6B66C !important;
+}
+
+/* Navbar & Footer Christmas Polish */
+html.christmas-mode header,
+html.christmas-mode nav {
+  border-bottom-color: rgba(214, 182, 108, 0.4) !important;
+}
+
+html.christmas-mode footer {
+  background-color: #123D30 !important;
+  color: #F7F3ED !important;
+  border-top: 2px solid #D6B66C !important;
+}
+
+/* ==========================================================================
+   PURE RED & WHITE CHRISTMAS EDITION OVERRIDES
+   Replaces all remaining green accents/borders/footer with Red & White
+   ========================================================================== */
+html.christmas-mode {
+  --bg-primary:       #FFFDFD;
+  --bg-secondary:     #FFFFFF;
+  --text-primary:     #800E20;
+  --text-soft:        #4A252B;
+  --border-color:     rgba(162, 13, 34, 0.22);
+  --border-subtle:    rgba(162, 13, 34, 0.18);
+  --accent:           #A20D22;
+  --accent-navy:      #800E20;
+  --accent-bright:    #C81E37;
+}
+
+html.christmas-mode body {
+  background-color: #FFFDFD !important;
+}
+
+html.christmas-mode .text-\[\#123C30\],
+html.christmas-mode .text-\[\#064E3B\],
+html.christmas-mode .text-\[\#159B72\],
+html.christmas-mode .text-emerald-800,
+html.christmas-mode .text-emerald-900 {
+  color: #800E20 !important;
+}
+
+html.christmas-mode .bg-\[\#123C30\],
+html.christmas-mode .bg-\[\#159B72\],
+html.christmas-mode .bg-emerald-500,
+html.christmas-mode .bg-emerald-800,
+html.christmas-mode .bg-emerald-900 {
+  background-color: #A20D22 !important;
+}
+
+html.christmas-mode .border-\[\#006B50\],
+html.christmas-mode .border-\[\#064E3B\],
+html.christmas-mode .border-\[\#159B72\],
+html.christmas-mode .border-\[\#123C30\],
+html.christmas-mode .border-emerald-500,
+html.christmas-mode .border-emerald-600 {
+  border-color: #A20D22 !important;
+}
+
+html.christmas-mode footer {
+  background-color: #800E20 !important;
+  color: #FFFFFF !important;
+  border-top: 2px solid #D6B66C !important;
+}
