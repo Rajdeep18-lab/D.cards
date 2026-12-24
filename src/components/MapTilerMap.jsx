@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { loadMapTilerSDK } from '../utils/mapTilerLoader';
-import { ExternalLink, Navigation, MapPin, AlertCircle, Key, RefreshCw } from 'lucide-react';
+import { ExternalLink, Navigation, MapPin, AlertCircle, Key, RefreshCw, LocateFixed } from 'lucide-react';
 
 const BANK_COLORS = {
   'HDFC Bank': '#004c8f',
@@ -48,6 +48,7 @@ function MapTilerMap({
   branches = [],
   focusedBranch = null,
   onSelectBranch = null,
+  onRequestLocation = null,
   radiusKm = 10,
   className = ""
 }) {
@@ -244,10 +245,13 @@ function MapTilerMap({
       hasPoints = true;
 
       const markerEl = document.createElement('div');
-      markerEl.className = 'relative cursor-pointer transition-transform hover:scale-110 active:scale-95';
+      const isFocused = focusedBranch && (focusedBranch.id === branchId || focusedBranch.branchId === branchId);
+      markerEl.className = `relative cursor-pointer transition-transform hover:scale-110 active:scale-95 ${isFocused ? 'scale-115 z-30' : ''}`;
       markerEl.id = `map-marker-${escapeHtml(branchId)}`;
+      markerEl.setAttribute('role', 'button');
+      markerEl.setAttribute('aria-label', `${bankName} - ${branchName}`);
       markerEl.innerHTML = `
-        <div style="background-color: ${color};" class="px-2 py-1 rounded-lg text-white font-black text-[10px] shadow-md border-2 border-white flex items-center gap-1">
+        <div style="background-color: ${color};" class="px-2 py-1 rounded-lg text-white font-black text-[10px] shadow-md border-2 ${isFocused ? 'border-amber-300 ring-4 ring-[#006B50]/35' : 'border-white'} flex items-center gap-1">
           <span>${branchType === 'ATM' ? '🏧' : '🏦'}</span>
           <span class="max-w-[80px] truncate">${escapeHtml(bankName)}</span>
         </div>
@@ -376,6 +380,23 @@ function MapTilerMap({
           <span>Interactive Map • {branches.length} Branches within {radiusKm} km</span>
         </span>
       </div>
+
+      {/* Current Location Control Button */}
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof onRequestLocation === 'function') {
+            onRequestLocation();
+          } else if (mapInstanceRef.current && userCoords?.lat && userCoords?.lng) {
+            mapInstanceRef.current.flyTo({ center: [userCoords.lng, userCoords.lat], zoom: 13, duration: 900 });
+          }
+        }}
+        title="Center on my location"
+        aria-label="Center map on current location"
+        className="absolute bottom-14 right-3 z-10 p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-[#006B50] hover:bg-[#FAF9F4] shadow-md transition-all cursor-pointer active:scale-95"
+      >
+        <LocateFixed className="w-4 h-4" />
+      </button>
     </div>
   );
 }

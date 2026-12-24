@@ -109,6 +109,45 @@ export default function FindMyBankPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchMode, setSearchMode] = useState('city'); // 'city' | 'ifsc' | 'pin'
   const [selectedRegion, setSelectedRegion] = useState('All India');
+  const [sortBy, setSortBy] = useState('nearest'); // 'nearest' | 'bank' | 'name'
+  const [favouriteBranchIds, setFavouriteBranchIds] = useState(() => {
+    try {
+      const raw = localStorage.getItem('dcard_favourite_branches');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [recentBranchIds, setRecentBranchIds] = useState(() => {
+    try {
+      const raw = localStorage.getItem('dcard_recent_branches');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleFavouriteBranch = useCallback((branchId) => {
+    if (!branchId) return;
+    setFavouriteBranchIds((prev) => {
+      const next = prev.includes(branchId) ? prev.filter((id) => id !== branchId) : [...prev, branchId];
+      try {
+        localStorage.setItem('dcard_favourite_branches', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const recordRecentBranch = useCallback((branchId) => {
+    if (!branchId) return;
+    setRecentBranchIds((prev) => {
+      const next = [branchId, ...prev.filter((id) => id !== branchId)].slice(0, 6);
+      try {
+        localStorage.setItem('dcard_recent_branches', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
 
@@ -898,7 +937,11 @@ export default function FindMyBankPage() {
               userCoords={userCoords}
               branches={nearbyBranches}
               focusedBranch={focusedBranch}
-              onSelectBranch={handleMarkerClick}
+              onSelectBranch={(b) => {
+                recordRecentBranch(b.id || b.branchId);
+                handleMarkerClick(b);
+              }}
+              onRequestLocation={handleUseMyLocation}
               radiusKm={radiusKm}
               className="h-[460px] sm:h-[520px] w-full"
             />
@@ -1018,6 +1061,7 @@ export default function FindMyBankPage() {
          ================================================== */}
       <BranchDetailsModal
         branch={selectedBranchForModal}
+        userCoords={userCoords}
         isOpen={Boolean(selectedBranchForModal)}
         onClose={() => setSelectedBranchForModal(null)}
         onViewOnMap={handleViewOnMap}
