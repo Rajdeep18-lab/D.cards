@@ -542,3 +542,44 @@ html.christmas-mode footer {
   color: #FFFFFF !important;
   border-top: 2px solid #D6B66C !important;
 }
+
+/* ==========================================================================
+   CATCH-ALL RED & WHITE OVERRIDES FOR REMAINING EMERALD / GREEN CLASSES
+   ========================================================================== */
+html.christmas-mode [class*="text-emerald-"],
+html.christmas-mode [class*="text-green-"],
+html.christmas-mode [class*="text-teal-"],
+html.christmas-mode .text-\[\#087A58\],
+html.christmas-mode .text-\[\#34D399\] {
+  color: #A20D22 !important;
+}
+
+html.christmas-mode [class*="bg-emerald-50"],
+html.christmas-mode [class*="bg-emerald-100"],
+html.christmas-mode [class*="bg-green-50"],
+html.christmas-mode [class*="bg-green-100"],
+html.christmas-mode [class*="bg-teal-50"] {
+  background-color: #FDF2F4 !important;
+}
+
+html.christmas-mode [class*="bg-emerald-500"],
+html.christmas-mode [class*="bg-emerald-600"],
+html.christmas-mode [class*="bg-emerald-700"],
+html.christmas-mode [class*="bg-emerald-800"],
+html.christmas-mode [class*="bg-emerald-900"],
+html.christmas-mode [class*="bg-green-600"],
+html.christmas-mode [class*="bg-green-700"],
+html.christmas-mode .bg-\[\#087A58\] {
+  background-color: #A20D22 !important;
+}
+
+html.christmas-mode [class*="border-emerald-"],
+html.christmas-mode [class*="border-green-"],
+html.christmas-mode [class*="border-teal-"] {
+  border-color: rgba(162, 13, 34, 0.28) !important;
+}
+
+html.christmas-mode [class*="ring-emerald-"],
+html.christmas-mode [class*="ring-green-"] {
+  --tw-ring-color: rgba(162, 13, 34, 0.3) !important;
+}
