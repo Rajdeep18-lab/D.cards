@@ -274,6 +274,90 @@ export const aiChatService = {
         };
       }
 
+      // Deterministic local D.CARD dataset fallback so banking queries always get verified answers
+      try {
+        const q = cleanMsg.toLowerCase();
+        const dataset = await this.getBankingDataset();
+        const savingsList = Array.isArray(dataset?.savingsAccounts) ? dataset.savingsAccounts : [];
+        const cardsList = Array.isArray(dataset?.debitCards) ? dataset.debitCards : [];
+        const currentList = Array.isArray(dataset?.currentAccounts) ? dataset.currentAccounts : [];
+
+        const isZeroBalance = q.includes('zero') || q.includes('0 balance') || q.includes('no minimum');
+        const isSavingsQuery = q.includes('saving') || isZeroBalance || q.includes('interest') || q.includes('student');
+        const isCurrentQuery = q.includes('current') || q.includes('business');
+
+        if (isSavingsQuery && savingsList.length > 0) {
+          let matchedAccounts = savingsList.filter((acc) => {
+            const hay = `${acc.bankName || acc.bank || ''} ${acc.accountName || acc.name || ''} ${acc.category || ''} ${acc.minimumBalance || ''}`.toLowerCase();
+            if (isZeroBalance) {
+              return hay.includes('zero') || String(acc.minimumBalance || '').trim() === '0' || String(acc.minimumBalance || '').toLowerCase().includes('nil');
+            }
+            return q.split(/\s+/).some((w) => w.length > 2 && hay.includes(w));
+          });
+          if (matchedAccounts.length === 0) matchedAccounts = savingsList.slice(0, 4);
+          matchedAccounts = matchedAccounts.slice(0, 4);
+
+          const summaryLines = matchedAccounts.map((a) =>
+            `• **${a.bankName || a.bank || 'Bank'} – ${a.accountName || a.name}** (Min Balance: ${a.minimumBalance ?? 'Check official site'}, Interest: ${a.interestRate ?? 'Varies'})`
+          ).join('\n');
+
+          return {
+            text: isHindi
+              ? `D.CARD डेटाबेस से सत्यापित बचत खाते:\n\n${summaryLines}`
+              : `Here are verified savings accounts from the D.CARD database:\n\n${summaryLines}`,
+            type: "fallback",
+            matchedAccounts,
+            matchedCurrentAccounts: [],
+            matchedCards: [],
+            matchedLocations: [],
+            conversationState,
+            timestamp
+          };
+        }
+
+        if (isCurrentQuery && currentList.length > 0) {
+          const matchedCurrentAccounts = currentList.filter((acc) => {
+            const hay = `${acc.bankName || acc.bank || ''} ${acc.accountName || acc.name || ''} ${acc.category || ''}`.toLowerCase();
+            return q.split(/\s+/).some((w) => w.length > 2 && hay.includes(w));
+          }).slice(0, 4);
+          const finalCurrent = matchedCurrentAccounts.length > 0 ? matchedCurrentAccounts : currentList.slice(0, 4);
+          return {
+            text: isHindi
+              ? `D.CARD डेटाबेस से सत्यापित चालू खाते नीचे दिए गए हैं:`
+              : `Here are verified current accounts from the D.CARD database:`,
+            type: "fallback",
+            matchedAccounts: [],
+            matchedCurrentAccounts: finalCurrent,
+            matchedCards: [],
+            matchedLocations: [],
+            conversationState,
+            timestamp
+          };
+        }
+
+        if (cardsList.length > 0) {
+          const matchedCards = cardsList.filter((c) => {
+            const hay = `${c.bank || c.bankName || ''} ${c.name || c.cardName || ''} ${c.network || ''}`.toLowerCase();
+            return q.split(/\s+/).some((w) => w.length > 2 && hay.includes(w));
+          }).slice(0, 4);
+          const finalCards = matchedCards.length > 0 ? matchedCards : cardsList.slice(0, 4);
+          return {
+            text: isHindi
+              ? `D.CARD डेटाबेस से सत्यापित डेबिट कार्ड नीचे दिए गए हैं:`
+              : `Here are verified debit cards from the D.CARD database:`,
+            type: "fallback",
+            matchedAccounts: [],
+            matchedCurrentAccounts: [],
+            matchedCards: finalCards,
+            matchedLocations: [],
+            conversationState,
+            timestamp
+          };
+        }
+      } catch (fallbackErr) {
+        console.warn("[aiChatService Local Fallback Notice]:", fallbackErr.message || fallbackErr);
+      }
+
       return {
         text: isHindi
           ? "एआई सलाहकार सेवा अस्थायी रूप से अनुपलब्ध है। कृपया पुनः प्रयास करें।"
