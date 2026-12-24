@@ -146,18 +146,18 @@ function normalizeOutlet(raw, layer) {
 
   const rawBank = String(props.bank_name || props.bankName || props.bank || props.name || '').trim();
   const normalizedBankId = normalizeBankId(rawBank) || rawBank.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const ifsc = String(props.ifsc || props.ifsc_code || '').trim().toUpperCase() || null;
-  const sourceId = String(props.source_id || props.sourceId || props.id || props.office_id || '').trim() || null;
+  const ifsc = String(props.ifsc || props.ifsc_code || props.ifsccode || '').trim().toUpperCase() || null;
+  const sourceId = String(props.source_id || props.sourceId || props.source_row || props.id || props.office_id || '').trim() || null;
 
   return {
     sourceId,
     bankId: normalizedBankId || null,
     bankName: rawBank || null,
-    branchName: String(props.branch_name || props.branchName || props.office_name || '').trim() || null,
-    outletType: layer === 'service-points' ? 'ATM' : String(props.branch_type || props.outlet_type || 'Branch').trim(),
-    address: String(props.address || '').trim() || null,
-    city: String(props.city || props.district || props.centre || '').trim() || null,
-    state: String(props.state || '').trim() || null,
+    branchName: String(props.branch_name || props.branchName || props.branch || props.office_name || '').trim() || null,
+    outletType: layer === 'service-points' ? String(props.subtype || props.type || 'ATM').trim() : String(props.branch_type || props.outlet_type || props.type || 'Branch').trim(),
+    address: String(props.address || props.center || '').trim() || null,
+    city: String(props.city || props.district || props.centre || props.center || '').trim() || null,
+    state: String(props.state || props.map_state || props.source_state || '').trim() || null,
     pincode: String(props.pincode || props.pin || '').trim() || null,
     ifsc,
     latitude: lat,

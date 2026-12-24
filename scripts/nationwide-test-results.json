@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-24T17:40:05.731Z",
+  "passed": 7,
+  "failed": 0,
+  "total": 7,
+  "results": [
+    {
+      "name": "State normalization maps 42 raw labels to exactly 36 canonical States/UTs",
+      "status": "PASS"
+    },
+    {
+      "name": "Ambiguous or unknown state labels return isAmbiguous: true",
+      "status": "PASS"
+    },
+    {
+      "name": "Geohash encoder returns deterministic valid precision-6 hash",
+      "status": "PASS"
+    },
+    {
+      "name": "Viewport bounds return bounded unique geohash prefixes",
+      "status": "PASS"
+    },
+    {
+      "name": "Deterministic location IDs are idempotent and layer-isolated",
+      "status": "PASS"
+    },
+    {
+      "name": "Quarantine report preserves 15 unresolved IFSCs and 2 legitimate records",
+      "status": "PASS"
+    },
+    {
+      "name": "Rollback selector targets ONLY matching importBatchId and sourceType=directory",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-24T23:06:00+05:30",
+  "proposedImportBatchId": "india-wide-rbi-2025-12-24-v1",
+  "estimatedIngestionVolume": {
+    "newBranchDocuments": 145455,
+    "newSeparateServicePointDocuments": 194161,
+    "importHistoryDocs": 1,
+    "totalExpectedFirestoreWrites": 339617,
+    "estimatedBatchesAt400PerBatch": 850,
+    "estimatedStorageMB": 203.8,
+    "estimatedOneTimeWriteCostUSD": 0.61
+  },
+  "architectureReadiness": {
+    "firestoreRulesCollectionExists": true,
+    "importHistoryCollectionExists": true,
+    "geohashViewportQueryRequired": true,
+    "neverLoadAllDocsInBrowser": true,
+    "adminCredentialsConfigured": false,
+    "mapTilerPreserved": true
+  },
+  "safetyVerification": {
+    "firestoreWrites": 0,
+    "existingRecordsModified": 0,
+    "existingRecordsDeleted": 0,
+    "branchesJsModified": false,
+    "credentialsChanged": false,
+    "githubPushes": 0,
+    "vercelDeployments": 0
+  },
+  "recommendation": "NO-GO for immediate nationwide write \u2014 Conditional GO after (1) geohash/state-indexed query layer, (2) local Admin SDK credentials, and (3) Chandigarh+SAS Nagar pilot validation."
+}

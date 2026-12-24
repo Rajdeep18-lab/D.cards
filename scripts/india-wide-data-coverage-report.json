@@ -1,0 +1,285 @@
+{
+  "generatedAt": "2026-12-24T23:06:00+05:30",
+  "proposedImportBatchId": "india-wide-rbi-2025-12-24-v1",
+  "source": {
+    "primary": "https://yashveeeeeeer.github.io/india-geodata/datasets/economy-banking-outlets/",
+    "release": "india-banking-outlets-2026-12",
+    "referencePeriod": "2025",
+    "crs": "EPSG:4326",
+    "attribution": "Reserve Bank of India, DataMeet. Bank Branches and Service Points (RBI). 2025."
+  },
+  "totals": {
+    "totalSourceRecords": 378972,
+    "totalBranches": 162114,
+    "totalServicePoints": 216858,
+    "statesAndUTsCovered": 42,
+    "uniqueBanksInBranches": 137,
+    "existingOfficialRecordsProtected": 297,
+    "legitimateRecordsUnchanged": 2,
+    "unresolvedQuarantinedRecords": 15
+  },
+  "branchGroups": {
+    "PUBLIC SECTOR BANKS": 85582,
+    "PRIVATE SECTOR BANKS": 46710,
+    "REGIONAL RURAL BANKS": 21543,
+    "SMALL FINANCE BANKS": 7355,
+    "FOREIGN BANKS": 768,
+    "LOCAL AREA BANKS": 79,
+    "PAYMENTS BANKS": 77
+  },
+  "branchTypes": {
+    "BRANCH": 162056,
+    "NAIO": 58
+  },
+  "servicePointCategories": {
+    "ATMs": 160335,
+    "Cash Recycler Machines (CRMs)": 51397,
+    "Electronic Kiosks": 2330,
+    "Cash Deposit Machines (CDMs)": 1431,
+    "Other": 414,
+    "Bunch Note Acceptor Machine (BANMs) / Cash Deposit Machines (CDMs)": 391,
+    "E-lobby": 335,
+    "Customer Service Center (CSC)": 217,
+    "Conferencing": 8
+  },
+  "top20BanksByBranchCount": {
+    "STATE BANK OF INDIA": 22636,
+    "PUNJAB NATIONAL BANK": 10051,
+    "CANARA BANK": 9766,
+    "HDFC BANK LTD.": 9263,
+    "UNION BANK OF INDIA": 8551,
+    "BANK OF BARODA": 8292,
+    "ICICI BANK LIMITED": 6742,
+    "BANDHAN BANK LIMITED": 6284,
+    "AXIS BANK LIMITED": 5993,
+    "INDIAN BANK": 5875,
+    "BANK OF INDIA": 5241,
+    "CENTRAL BANK OF INDIA": 4504,
+    "INDIAN OVERSEAS BANK": 3287,
+    "UCO BANK": 3192,
+    "INDUSIND BANK LTD": 2611,
+    "BANK OF MAHARASHTRA": 2587,
+    "KOTAK MAHINDRA BANK LTD.": 2103,
+    "IDBI BANK LIMITED": 2075,
+    "BARODA U.P. BANK": 1982,
+    "AU SMALL FINANCE BANK LIMITED": 1720
+  },
+  "stateWiseCoverage": {
+    "Andaman & Nicobar": {
+      "branches": 27,
+      "servicePoints": 44,
+      "total": 71
+    },
+    "Andhra Pradesh": {
+      "branches": 8051,
+      "servicePoints": 9985,
+      "total": 18036
+    },
+    "Arunachal Pradesh": {
+      "branches": 227,
+      "servicePoints": 323,
+      "total": 550
+    },
+    "Assam": {
+      "branches": 2745,
+      "servicePoints": 4298,
+      "total": 7043
+    },
+    "Bihar": {
+      "branches": 8027,
+      "servicePoints": 6986,
+      "total": 15013
+    },
+    "Chandigarh": {
+      "branches": 414,
+      "servicePoints": 671,
+      "total": 1085
+    },
+    "Chhattisgarh": {
+      "branches": 3136,
+      "servicePoints": 3523,
+      "total": 6659
+    },
+    "DADRA AND NAGAR HAVELI AND DAMAN AND DIU": {
+      "branches": 1,
+      "servicePoints": 1,
+      "total": 2
+    },
+    "Dadra and Nagar Haveli and Daman and Diu": {
+      "branches": 105,
+      "servicePoints": 264,
+      "total": 369
+    },
+    "Delhi": {
+      "branches": 3816,
+      "servicePoints": 7403,
+      "total": 11219
+    },
+    "Goa": {
+      "branches": 660,
+      "servicePoints": 1006,
+      "total": 1666
+    },
+    "Gujarat": {
+      "branches": 9327,
+      "servicePoints": 12472,
+      "total": 21799
+    },
+    "Haryana": {
+      "branches": 5577,
+      "servicePoints": 6481,
+      "total": 12058
+    },
+    "Himachal Pradesh": {
+      "branches": 1782,
+      "servicePoints": 1906,
+      "total": 3688
+    },
+    "Jammu & Kashmir": {
+      "branches": 1953,
+      "servicePoints": 2924,
+      "total": 4877
+    },
+    "Jharkhand": {
+      "branches": 3448,
+      "servicePoints": 3571,
+      "total": 7019
+    },
+    "KARNATAKA": {
+      "branches": 1,
+      "servicePoints": 1,
+      "total": 2
+    },
+    "Karnataka": {
+      "branches": 11280,
+      "servicePoints": 17414,
+      "total": 28694
+    },
+    "Kerala": {
+      "branches": 7196,
+      "servicePoints": 10705,
+      "total": 17901
+    },
+    "LAKSHADWEEP": {
+      "branches": 1,
+      "servicePoints": 1,
+      "total": 2
+    },
+    "Ladakh": {
+      "branches": 99,
+      "servicePoints": 169,
+      "total": 268
+    },
+    "Lakshadweep": {
+      "branches": 14,
+      "servicePoints": 23,
+      "total": 37
+    },
+    "MAHARASHTRA": {
+      "branches": 2,
+      "servicePoints": 3,
+      "total": 5
+    },
+    "Madhya Pradesh": {
+      "branches": 7811,
+      "servicePoints": 9499,
+      "total": 17310
+    },
+    "Maharashtra": {
+      "branches": 14387,
+      "servicePoints": 23691,
+      "total": 38078
+    },
+    "Manipur": {
+      "branches": 250,
+      "servicePoints": 389,
+      "total": 639
+    },
+    "Meghalaya": {
+      "branches": 381,
+      "servicePoints": 647,
+      "total": 1028
+    },
+    "Mizoram": {
+      "branches": 236,
+      "servicePoints": 190,
+      "total": 426
+    },
+    "Nagaland": {
+      "branches": 229,
+      "servicePoints": 358,
+      "total": 587
+    },
+    "Odisha": {
+      "branches": 5820,
+      "servicePoints": 7479,
+      "total": 13299
+    },
+    "Puducherry": {
+      "branches": 281,
+      "servicePoints": 546,
+      "total": 827
+    },
+    "Punjab": {
+      "branches": 6811,
+      "servicePoints": 7795,
+      "total": 14606
+    },
+    "Rajasthan": {
+      "branches": 6875,
+      "servicePoints": 6901,
+      "total": 13776
+    },
+    "Sikkim": {
+      "branches": 182,
+      "servicePoints": 203,
+      "total": 385
+    },
+    "TAMIL NADU": {
+      "branches": 2,
+      "servicePoints": 3,
+      "total": 5
+    },
+    "Tamil Nadu": {
+      "branches": 12947,
+      "servicePoints": 25287,
+      "total": 38234
+    },
+    "Telangana": {
+      "branches": 6165,
+      "servicePoints": 9328,
+      "total": 15493
+    },
+    "Tripura": {
+      "branches": 622,
+      "servicePoints": 587,
+      "total": 1209
+    },
+    "Uttar Pradesh": {
+      "branches": 19049,
+      "servicePoints": 18956,
+      "total": 38005
+    },
+    "Uttarakhand": {
+      "branches": 2289,
+      "servicePoints": 2716,
+      "total": 5005
+    },
+    "WEST BENGAL": {
+      "branches": 12,
+      "servicePoints": 7,
+      "total": 19
+    },
+    "West Bengal": {
+      "branches": 9876,
+      "servicePoints": 12102,
+      "total": 21978
+    }
+  },
+  "dataQuality": {
+    "branchesMissingIfsc": 5897,
+    "branchesInvalidCoords": 0,
+    "servicePointsMissingIfsc": 192319,
+    "servicePointsInvalidCoords": 0
+  }
+}

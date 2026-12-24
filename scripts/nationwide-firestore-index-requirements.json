@@ -1,0 +1,11 @@
+{
+  "collection": "bank_branches",
+  "indexesRequired": [
+    { "fields": ["geohash ASC", "branch_type ASC"], "purpose": "Nearby & viewport queries filtered by Branch / ATM / CRM / CDM / Kiosk" },
+    { "fields": ["state ASC", "district ASC", "bankId ASC"], "purpose": "State, district, and bank-wise directory filtering" },
+    { "fields": ["state ASC", "bankId ASC", "branch_type ASC"], "purpose": "State + bank + outlet type filtering" },
+    { "fields": ["pincode ASC", "bankId ASC"], "purpose": "Direct PIN code lookup with optional bank filter" },
+    { "fields": ["importBatchId ASC", "sourceType ASC"], "purpose": "Safe batch-isolated rollback targeting only sourceType='directory'" }
+  ],
+  "note": "Do NOT execute full-collection reads across 339,617 documents. Always bound queries by geohash prefix, state/district, or pincode with limit() pagination."
+}

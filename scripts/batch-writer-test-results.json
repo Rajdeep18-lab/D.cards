@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-24T17:52:35.096Z",
+  "passed": 6,
+  "failed": 0,
+  "total": 6,
+  "results": [
+    {
+      "name": "chunkRecords enforces Firestore safety cap <= 450 even when 1000 requested",
+      "status": "PASS"
+    },
+    {
+      "name": "prepareIdempotentQueue removes duplicates and protects official records",
+      "status": "PASS"
+    },
+    {
+      "name": "runResumableBatchImport retries transient errors with exponential backoff",
+      "status": "PASS"
+    },
+    {
+      "name": "runResumableBatchImport skips already checkpointed batches on resume",
+      "status": "PASS"
+    },
+    {
+      "name": "runResumableBatchImport isolates permanently failing batch and completes remaining",
+      "status": "PASS"
+    },
+    {
+      "name": "selectRollbackCandidates deletes ONLY targetBatchId + sourceType=directory",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-24T23:06:00+05:30",
+  "intraBranchDuplicatesSkipped": 16408,
+  "branchesMatchingExistingOfficialIfsc": 251,
+  "servicePointsMatchingExistingOfficialIfsc": 176,
+  "servicePointsFoldableIntoNewBranchesStrictIfsc": 22521,
+  "newBranchCandidates": 145455,
+  "newSeparateServicePointCandidates": 194161,
+  "note": "No coordinate-only folding performed; uncertain onsite relationships remain separate pending-verification records."
+}

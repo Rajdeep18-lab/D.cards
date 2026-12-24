@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-24T23:03:30+05:30",
+  "proposedImportBatchId": "pilot-chd-sasnagar-2026-12-24-v1",
+  "mode": "STRICT_READ_ONLY_PREFLIGHT",
+  "sourceDataset": {
+    "name": "Bank Branches and Service Points (RBI) - India Geodata 2025",
+    "url": "https://yashveeeeeeer.github.io/india-geodata/datasets/economy-banking-outlets/",
+    "crs": "EPSG:4326",
+    "attribution": "Reserve Bank of India, DataMeet. 2025."
+  },
+  "counts": {
+    "existingOfficialAllIndia": 297,
+    "existingOfficialInPilotCities": 34,
+    "rawPilotBranches": 914,
+    "intraDuplicateBranchesSkipped": 24,
+    "officialOverlapBranchesSkipped": 17,
+    "newBranchCandidates": 873,
+    "rawPilotServicePoints": 1364,
+    "servicePointsMatchedOfficialSkipped": 1,
+    "servicePointsFoldedIntoNewDirectoryBranches": 91,
+    "newSeparateServicePointCandidates": 1272,
+    "separateServicePointSubtypes": {
+      "Cash Recycler Machines (CRMs)": 340,
+      "ATMs": 900,
+      "Cash Deposit Machines (CDMs)": 13,
+      "Electronic Kiosks": 18,
+      "E-lobby": 1
+    },
+    "importHistoryDocs": 1,
+    "totalExpectedFirestoreWrites": 2146,
+    "estimatedBatchCountAt400PerBatch": 6
+  },
+  "importerSafetyAudit": {
+    "batchLimitBelow500": true,
+    "recommendedBatchSize": 400,
+    "protectsOfficialRecords": true,
+    "idempotentKeyDesign": "Requires adding deterministic Firestore docId & --pilot filter before live execution",
+    "adminCredentialsConfigured": false,
+    "recommendation": "NO-GO (for immediate execution) \u2014 Conditional GO once Admin SDK credentials & deterministic batch writer flag are wired"
+  },
+  "safetyVerification": {
+    "firestoreWrites": 0,
+    "existingRecordsModified": 0,
+    "existingRecordsDeleted": 0,
+    "branchesJsModified": false,
+    "credentialsChanged": false,
+    "githubPushes": 0,
+    "vercelDeployments": 0
+  }
+}

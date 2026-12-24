@@ -1,0 +1,348 @@
+{
+  "generatedAt": "2026-12-24T23:03:30+05:30",
+  "proposedImportBatchId": "pilot-chd-sasnagar-2026-12-24-v1",
+  "totalSkipped": 42,
+  "reasonCounts": {
+    "INTRA_DATASET_DUPLICATE": 24,
+    "PROTECTED_EXISTING_OFFICIAL_RECORD": 17,
+    "MATCHES_PROTECTED_OFFICIAL_IFSC_DO_NOT_MUTATE": 1
+  },
+  "records": [
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80187",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "MAKRAUNA KALAN",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80210",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "KURALI",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80224",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "SAHAURAN",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80226",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "BARAUDI",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80229",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "TEOR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80232",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "KHARAR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80235",
+      "ifsc": "CBIN0283601",
+      "bank": "CENTRAL BANK OF INDIA",
+      "branch": "KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80244",
+      "ifsc": "SBIN0050084",
+      "bank": "STATE BANK OF INDIA",
+      "branch": "KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80245",
+      "ifsc": "CNRB0003547",
+      "bank": "CANARA BANK",
+      "branch": "KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80246",
+      "ifsc": "BARB0VJKRAR",
+      "bank": "BANK OF BARODA",
+      "branch": "LANDRAN ROAD KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80249",
+      "ifsc": "HDFC0000812",
+      "bank": "HDFC BANK LTD.",
+      "branch": "Kharar",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80253",
+      "ifsc": "YESB0000148",
+      "bank": "YES BANK LTD.",
+      "branch": "KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80254",
+      "ifsc": "SBIN0010747",
+      "bank": "STATE BANK OF INDIA",
+      "branch": "KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80255",
+      "ifsc": "BKID0006547",
+      "bank": "BANK OF INDIA",
+      "branch": "KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80259",
+      "ifsc": "PSIB0000042",
+      "bank": "PUNJAB AND SIND BANK",
+      "branch": "KHARAR",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80268",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "CHOLTA KHURD",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80274",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "GRANGAN",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "80275",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "SHAKRULLAPUR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82024",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "CHHARBAR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82048",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "KARALA",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82055",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "KURARI",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82063",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "BAKARPUR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82074",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "GIGA MAJRA",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82075",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "SANETA",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82096",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "PUNJAB GRAMIN BANK , MOHALI",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82109",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "JHANJERI",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82144",
+      "ifsc": "HDFC0007463",
+      "bank": "HDFC BANK LTD.",
+      "branch": "New Sunny Enclave Kharar",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82157",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "BEHLOLPUR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82180",
+      "ifsc": "UCBA0000445",
+      "bank": "UCO BANK",
+      "branch": "MOHALI",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82300",
+      "ifsc": "HDFC0000035",
+      "bank": "HDFC BANK LTD.",
+      "branch": "CHANDIGARH BRANCH",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82403",
+      "ifsc": "RATN0000297",
+      "bank": "RBL BANK LTD",
+      "branch": "MOHALI BRANCH",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82413",
+      "ifsc": "IBKL0000054",
+      "bank": "IDBI BANK LIMITED",
+      "branch": "FORTIS - MOHALI",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82446",
+      "ifsc": "IDIB000M728",
+      "bank": "INDIAN BANK",
+      "branch": "MOHALI",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82481",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "NARAINGARH JHUNGIAN",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82634",
+      "ifsc": "ICIC0000013",
+      "bank": "ICICI BANK LIMITED",
+      "branch": "Chandigarh - Sector 9D",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82698",
+      "ifsc": "SBIN0000628",
+      "bank": "STATE BANK OF INDIA",
+      "branch": "CHANDIGARH-SECTOR NO.17.",
+      "reason": "PROTECTED_EXISTING_OFFICIAL_RECORD"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82924",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "BHANKARPUR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82948",
+      "ifsc": "FSFB0000001",
+      "bank": "AU SMALL FINANCE BANK LIMITED",
+      "branch": "ZIRAKPUR",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82963",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "Zirakpur",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "82986",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "SAMGOLI",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-branches",
+      "sourceRow": "86262",
+      "ifsc": "PUNB0PGB003",
+      "bank": "PUNJAB GRAMIN BANK",
+      "branch": "MACHHLI KALAN",
+      "reason": "INTRA_DATASET_DUPLICATE"
+    },
+    {
+      "layer": "bank-service-points",
+      "sourceRow": "26300",
+      "ifsc": "PSIB0000042",
+      "bank": "PUNJAB AND SIND BANK",
+      "subtype": "ATMs",
+      "reason": "MATCHES_PROTECTED_OFFICIAL_IFSC_DO_NOT_MUTATE"
+    }
+  ]
+}

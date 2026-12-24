@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-24T17:56:33.536Z",
+  "firebaseEmulatorStatus": "NOT_AVAILABLE_LOCALLY (firebase CLI and Java not installed in environment)",
+  "simulationMode": "ISOLATED_IN_MEMORY_FIRESTORE_HARNESS",
+  "productionFirestoreTouched": false,
+  "passed": 4,
+  "failed": 0,
+  "total": 4,
+  "results": [
+    {
+      "name": "Interruption after batch 0 resumes cleanly with zero duplicates",
+      "status": "PASS"
+    },
+    {
+      "name": "Rollback selects ONLY matching importBatchId and sourceType=directory",
+      "status": "PASS"
+    },
+    {
+      "name": "All 5 required bank_branches composite index definitions are valid",
+      "status": "PASS"
+    },
+    {
+      "name": "Deterministic IDs, duplicate IFSCs, official protection, and 15 quarantined IFSCs verified",
+      "status": "PASS"
+    }
+  ]
+}

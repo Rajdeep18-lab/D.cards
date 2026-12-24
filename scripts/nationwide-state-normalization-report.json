@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-24T23:09:00+05:30",
+  "rawLabelsCount": 42,
+  "canonicalStatesAndUTsCount": 36,
+  "duplicateUppercaseVariantsNormalized": 6,
+  "variants": [
+    "DADRA AND NAGAR HAVELI AND DAMAN AND DIU -> Dadra and Nagar Haveli and Daman and Diu",
+    "KARNATAKA -> Karnataka",
+    "LAKSHADWEEP -> Lakshadweep",
+    "MAHARASHTRA -> Maharashtra",
+    "TAMIL NADU -> Tamil Nadu",
+    "WEST BENGAL -> West Bengal",
+    "Andaman & Nicobar -> Andaman and Nicobar Islands",
+    "Jammu & Kashmir -> Jammu and Kashmir"
+  ],
+  "ambiguousFallbackBehavior": "Returns { canonicalState: null, isAmbiguous: true } without guessing.",
+  "originalLabelPreserved": true
+}

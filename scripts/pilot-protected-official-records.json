@@ -1,0 +1,284 @@
+{
+  "generatedAt": "2026-12-24T23:03:30+05:30",
+  "totalExistingOfficialAllIndia": 297,
+  "totalProtectedInPilotCities": 34,
+  "legitimateAbsentFromRbi": [
+    "AUBL0002736",
+    "UBIN0917940"
+  ],
+  "unresolvedFlaggedCount": 15,
+  "pilotOfficialRecords": [
+    {
+      "branchId": "branch_hdfc_kharar_landran",
+      "bankId": "hdfc",
+      "ifsc": "HDFC0000812",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_hdfc_sunny_enclave",
+      "bankId": "hdfc",
+      "ifsc": "HDFC0007463",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_hdfc_atm_kharar_chowk",
+      "bankId": "hdfc",
+      "ifsc": "HDFC0003716",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_sbi_kharar_main",
+      "bankId": "sbi",
+      "ifsc": "SBIN0010747",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_sbi_kharar_bus_stand",
+      "bankId": "sbi",
+      "ifsc": "SBIN0050084",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_sbi_sunny_enclave",
+      "bankId": "sbi",
+      "ifsc": "SBIN0016400",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_icici_kharar",
+      "bankId": "icici",
+      "ifsc": "ICIC0001389",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_axis_kharar",
+      "bankId": "axis",
+      "ifsc": "UTIB0001140",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_kotak_kharar",
+      "bankId": "kotak",
+      "ifsc": "KKBK0004122",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_indusind_kharar",
+      "bankId": "indusind",
+      "ifsc": "INDB0000788",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_idfc_kharar",
+      "bankId": "idfc",
+      "ifsc": "IDFB0021341",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_federal_mohali",
+      "bankId": "federal",
+      "ifsc": "FDRL0001659",
+      "city": "Mohali",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_pnb_kharar",
+      "bankId": "pnb",
+      "ifsc": "PUNB0024400",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "branch_bob_kharar_landran",
+      "bankId": "bob",
+      "ifsc": "BARB0VJKRAR",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_canara_kharar_desumazra",
+      "bankId": "canara",
+      "ifsc": "CNRB0003547",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_union_kharar_arya",
+      "bankId": "union",
+      "ifsc": "UBIN0917940",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "VERIFIED_LEGITIMATE_ABSENT_FROM_2025_RBI"
+    },
+    {
+      "branchId": "branch_boi_kharar_sunny",
+      "bankId": "boi",
+      "ifsc": "BKID0006547",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_cbi_kharar_badala",
+      "bankId": "central",
+      "ifsc": "CBIN0283601",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_psb_kharar_main",
+      "bankId": "psb",
+      "ifsc": "PSIB0000042",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_yes_kharar_cityheart",
+      "bankId": "yes",
+      "ifsc": "YESB0000148",
+      "city": "Kharar",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_au_mohali_tdi",
+      "bankId": "au",
+      "ifsc": "AUBL0002736",
+      "city": "Mohali",
+      "sourceType": "official",
+      "flag": "VERIFIED_LEGITIMATE_ABSENT_FROM_2025_RBI"
+    },
+    {
+      "branchId": "branch_indian_mohali_phase7",
+      "bankId": "indian",
+      "ifsc": "IDIB000M728",
+      "city": "Mohali",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_uco_mohali_daon",
+      "bankId": "uco",
+      "ifsc": "UCBA0000445",
+      "city": "Mohali",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_idbi_mohali_fortis",
+      "bankId": "idbi",
+      "ifsc": "IBKL0000054",
+      "city": "Mohali",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_rbl_mohali_phase3b2",
+      "bankId": "rbl",
+      "ifsc": "RATN0000297",
+      "city": "Mohali",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_sbi_chd_sec17b",
+      "bankId": "sbi",
+      "ifsc": "SBIN0000628",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "branch_hdfc_chd_sec17c",
+      "bankId": "hdfc",
+      "ifsc": "HDFC0000035",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "atm_icici_chd_sec17c",
+      "bankId": "icici",
+      "ifsc": "ICIC0000013",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "PROTECTED_OFFICIAL_MATCH"
+    },
+    {
+      "branchId": "kotak-chandigarh-sec9",
+      "bankId": "kotak",
+      "ifsc": "KKBK0000281",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "pnb-chandigarh-sec17b",
+      "bankId": "pnb",
+      "ifsc": "PUNB0011400",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "bob-chandigarh-sec22",
+      "bankId": "bob",
+      "ifsc": "BARB0SECCHA",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "canara-chandigarh-sec17c",
+      "bankId": "canara",
+      "ifsc": "CNRB0000388",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "union-chandigarh-sec17b",
+      "bankId": "union",
+      "ifsc": "UBIN0530280",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    },
+    {
+      "branchId": "idfc-chandigarh-sec9",
+      "bankId": "idfc",
+      "ifsc": "IDFB0020103",
+      "city": "Chandigarh",
+      "sourceType": "official",
+      "flag": "NEEDS_MANUAL_IFSC_VERIFICATION"
+    }
+  ]
+}

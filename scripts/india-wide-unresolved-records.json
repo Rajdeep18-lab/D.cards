@@ -1,0 +1,242 @@
+{
+  "generatedAt": "2026-12-24T23:01:00+05:30",
+  "status": "READ_ONLY_AUDIT_COMPLETE",
+  "branchesJsModified": false,
+  "firestoreModified": false,
+  "pilotImportExecuted": false,
+  "pushedToGitHub": false,
+  "deployedToVercel": false,
+  "summary": {
+    "totalExistingOfficialRecords": 297,
+    "legitimateRecordsUnchanged": 2,
+    "unresolvedFlaggedRecords": 15,
+    "exactReplacementsVerified": 0,
+    "recordsDeleted": 0,
+    "recordsMerged": 0
+  },
+  "legitimateAbsentFrom2025RbiSnapshot": [
+    {
+      "branchId": "branch_union_kharar_arya",
+      "existingIfsc": "UBIN0917940",
+      "bankName": "Union Bank of India",
+      "city": "Kharar",
+      "status": "VERIFIED_LEGITIMATE_KEEP_UNCHANGED",
+      "note": "Post-merger from Corporation Bank; Arya Road, Kharar - 140301."
+    },
+    {
+      "branchId": "branch_au_mohali_tdi",
+      "existingIfsc": "AUBL0002736",
+      "bankName": "AU Small Finance Bank",
+      "city": "Mohali",
+      "status": "VERIFIED_LEGITIMATE_KEEP_UNCHANGED",
+      "note": "TDI City Airport Road, Sector 74A, Mohali - 140301; confirmed on au.bank.in."
+    }
+  ],
+  "unresolvedRecords": [
+    {
+      "branchId": "branch_hdfc_atm_kharar_chowk",
+      "bankId": "hdfc",
+      "existingIfsc": "HDFC0003716",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "keepSeparate": true,
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Brahmapura, Muzaffarpur, Bihar)",
+        "Official replacement not verified",
+        "Standalone ATM record must remain separate unless parent relationship is established"
+      ]
+    },
+    {
+      "branchId": "branch_icici_kharar",
+      "bankId": "icici",
+      "existingIfsc": "ICIC0001389",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Surat-Punakumbhariya, Gujarat)",
+        "Official replacement not verified (official Kharar address differs from existing GTB Nagar)"
+      ]
+    },
+    {
+      "branchId": "branch_axis_kharar",
+      "bankId": "axis",
+      "existingIfsc": "UTIB0001140",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Uttarpara, Hugli, West Bengal)",
+        "Official replacement not verified (official Janta Nagar Sector-15 address differs from existing SCF 15-16 GTB Nagar)"
+      ]
+    },
+    {
+      "branchId": "branch_kotak_kharar",
+      "bankId": "kotak",
+      "existingIfsc": "KKBK0004122",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Joganand, Bathinda, Punjab)",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    },
+    {
+      "branchId": "branch_indusind_kharar",
+      "bankId": "indusind",
+      "existingIfsc": "INDB0000788",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Madhopur, Kapurthala, Punjab)",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    },
+    {
+      "branchId": "branch_federal_mohali",
+      "bankId": "federal",
+      "existingIfsc": "FDRL0001659",
+      "existingCity": "Mohali",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Taverekere, Bengaluru Urban, Karnataka)",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    },
+    {
+      "branchId": "branch_pnb_kharar",
+      "bankId": "pnb",
+      "existingIfsc": "PUNB0024400",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Jhunjhunu, Rajasthan)",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    },
+    {
+      "branchId": "pnb-chandigarh-sec17b",
+      "bankId": "pnb",
+      "existingIfsc": "PUNB0011400",
+      "existingCity": "Chandigarh",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Delhi-Chawri Bazar, Central Delhi)",
+        "Official replacement not verified"
+      ]
+    },
+    {
+      "branchId": "canara-chandigarh-sec17c",
+      "bankId": "canara",
+      "existingIfsc": "CNRB0000388",
+      "existingCity": "Chandigarh",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Delhi Daryaganj, Central Delhi)",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    },
+    {
+      "branchId": "union-chandigarh-sec17b",
+      "bankId": "union",
+      "existingIfsc": "UBIN0530280",
+      "existingCity": "Chandigarh",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another RBI-listed branch (Azamgarh-Asifganj, Uttar Pradesh)",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    },
+    {
+      "branchId": "branch_sbi_sunny_enclave",
+      "bankId": "sbi",
+      "existingIfsc": "SBIN0016400",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC belongs to another bank branch (SBI Administrative Office-II, Bhubaneswar, Odisha)",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    },
+    {
+      "branchId": "kotak-chandigarh-sec9",
+      "bankId": "kotak",
+      "existingIfsc": "KKBK0000281",
+      "existingCity": "Chandigarh",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC unrecognized / absent from 2025 RBI dataset",
+        "Official replacement not verified"
+      ]
+    },
+    {
+      "branchId": "bob-chandigarh-sec22",
+      "bankId": "bob",
+      "existingIfsc": "BARB0SECCHA",
+      "existingCity": "Chandigarh",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC unrecognized / absent from 2025 RBI dataset",
+        "Official replacement not verified (official Sec 22-B differs from existing Sec 22-D)"
+      ]
+    },
+    {
+      "branchId": "idfc-chandigarh-sec9",
+      "bankId": "idfc",
+      "existingIfsc": "IDFB0020103",
+      "existingCity": "Chandigarh",
+      "sourceType": "official",
+      "classification": "B",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC unrecognized / absent from 2025 RBI dataset",
+        "Official replacement not verified (official Sec 9-D differs from existing Sec 9-C)"
+      ]
+    },
+    {
+      "branchId": "branch_idfc_kharar",
+      "bankId": "idfc",
+      "existingIfsc": "IDFB0021341",
+      "existingCity": "Kharar",
+      "sourceType": "official",
+      "classification": "C",
+      "dataQualityFlag": "NEEDS_MANUAL_IFSC_VERIFICATION",
+      "reasons": [
+        "IFSC unrecognized / absent from 2025 RBI dataset",
+        "Official replacement not verified",
+        "Branch identity insufficiently established"
+      ]
+    }
+  ]
+}
