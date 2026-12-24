@@ -107,6 +107,8 @@ export default function FindMyBankPage() {
   });
   const [typeFilter, setTypeFilter] = useState('All'); // 'All' | 'Branch' | 'ATM'
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchMode, setSearchMode] = useState('city'); // 'city' | 'ifsc' | 'pin'
+  const [selectedRegion, setSelectedRegion] = useState('All India');
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
 
@@ -506,7 +508,13 @@ export default function FindMyBankPage() {
                     if (suggestions.length > 0) setIsDropdownOpen(true);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder={t('findBanks.searchPlaceholder', 'Search bank, city, PIN code (e.g. SBI Chandigarh, HDFC Kharar, ATM near Mohali)')}
+                  placeholder={
+                    searchMode === 'ifsc'
+                      ? (isHindi ? 'IFSC कोड दर्ज करें (जैसे SBIN0010747, HDFC0003716)...' : 'Enter IFSC code (e.g. SBIN0010747, HDFC0003716)...')
+                      : searchMode === 'pin'
+                      ? (isHindi ? '6 अंकों का पिन कोड दर्ज करें (जैसे 140301, 110001)...' : 'Enter 6-digit PIN code (e.g. 140301, 110001)...')
+                      : t('findBanks.searchPlaceholder', 'Search city, area, PIN code, IFSC, or bank name...')
+                  }
                   className="w-full pl-11 pr-28 py-3.5 text-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-[#159B72] focus:ring-2 focus:ring-[#006B50]/20 shadow-sm transition-all"
                 />
                 <button
@@ -872,8 +880,20 @@ export default function FindMyBankPage() {
           {/* Right Column: Interactive Map (8 cols on desktop) */}
           <div 
             ref={mapSectionRef}
-            className={`lg:col-span-8 ${mobileTab === 'list' ? 'hidden lg:block' : 'block'}`}
+            className={`lg:col-span-8 relative ${mobileTab === 'list' ? 'hidden lg:block' : 'block'}`}
           >
+            {/* Top-Center Search This Area Pill */}
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+              <button
+                type="button"
+                onClick={handleUseMyLocation}
+                className="px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-md text-[11px] font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer transition-all"
+              >
+                <Search className="w-3 h-3 text-[#006B50]" />
+                <span>{isHindi ? 'इस क्षेत्र में खोजें' : 'Search This Area'}</span>
+              </button>
+            </div>
+
             <MapTilerMap
               userCoords={userCoords}
               branches={nearbyBranches}
@@ -882,6 +902,22 @@ export default function FindMyBankPage() {
               radiusKm={radiusKm}
               className="h-[460px] sm:h-[520px] w-full"
             />
+
+            {/* Bottom-Left Map Legend Pill */}
+            <div className="absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-md flex items-center gap-3 text-[11px] font-bold text-slate-700 dark:text-slate-200 pointer-events-none">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#A20D22]" />
+                {isHindi ? 'शाखा' : 'Branch'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#087A58]" />
+                {isHindi ? '24/7 एटीएम' : '24/7 ATM'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D6B66C]" />
+                {isHindi ? 'कैश डिपॉजिट' : 'Cash Deposit'}
+              </span>
+            </div>
           </div>
         </div>
 
