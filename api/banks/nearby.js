@@ -44,9 +44,11 @@ export default async function handler(req, res) {
     lng,
     radiusKm = 10,
     bank = 'All Banks',
+    state = null,
     type = 'All',
     page = 1,
-    limit = 50
+    limit = 50,
+    cursor = null
   } = req.query || {};
 
   // Input Validation
@@ -62,9 +64,11 @@ export default async function handler(req, res) {
       lng,
       radiusKm,
       bank,
+      state,
       type,
       page,
-      limit
+      limit,
+      cursor
     });
 
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');

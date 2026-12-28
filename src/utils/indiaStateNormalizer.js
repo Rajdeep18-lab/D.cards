@@ -100,6 +100,13 @@ export function normalizeIndianState(rawLabel) {
   if (direct) {
     return { canonicalState: direct, originalSourceLabel: original, isAmbiguous: false };
   }
+  // Exact case-insensitive match against canonical 36 States/UTs
+  const canonicalMatch = CANONICAL_INDIA_STATES_UTS.find(
+    (s) => s.toLowerCase() === original.toLowerCase()
+  );
+  if (canonicalMatch) {
+    return { canonicalState: canonicalMatch, originalSourceLabel: original, isAmbiguous: false };
+  }
   // Exact case-insensitive check against explicit keys only
   const foundKey = Object.keys(RAW_STATE_EXPLICIT_MAP).find(
     (k) => k.toLowerCase() === original.toLowerCase()

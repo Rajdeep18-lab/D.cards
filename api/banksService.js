@@ -9,8 +9,23 @@
  */
 
 import { initializeApp, getApps } from 'firebase/app';
-import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  query as fsQuery,
+  where as fsWhere,
+  orderBy as fsOrderBy,
+  limit as fsLimit,
+  startAfter as fsStartAfter
+} from 'firebase/firestore';
 import { BANK_BRANCHES } from '../src/data/bankBranchesData.js';
+import { encodeGeohash, getGeohashPrefixesForBounds } from '../src/utils/geohash.js';
+import { normalizeIndianState } from '../src/utils/indiaStateNormalizer.js';
+
+export const MAX_PAGE_LIMIT = 50;
+export const MAX_PREFIX_QUERY_LIMIT = 100;
+export const MAX_GEOHASH_PREFIXES = 25;
 
 // Firebase Client initialization for serverless execution
 const firebaseConfig = {
@@ -173,9 +188,176 @@ export function sanitizePagination(queryPage, queryLimit) {
 
   let limit = parseInt(queryLimit, 10);
   if (isNaN(limit) || limit < 1) limit = 20;
-  if (limit > 50) limit = 50; // Strict upper bound: never allow client limit > 50
+  if (limit > MAX_PAGE_LIMIT) limit = MAX_PAGE_LIMIT; // Strict upper bound: never allow client limit > 50
 
   return { page, limit };
+}
+
+// -------------------------------------------------------------
+// Geohash Bounds, Deduplication, State Normalization & Cursors
+// -------------------------------------------------------------
+export function selectGeohashPrecisionForRadius(radiusKm) {
+  if (radiusKm <= 3) return 5;
+  if (radiusKm <= 25) return 4;
+  return 3;
+}
+
+export function computeBoundsForRadius(lat, lng, radiusKm) {
+  const latDelta = radiusKm / 111.32;
+  const cosLat = Math.max(0.01, Math.cos((lat * Math.PI) / 180));
+  const lngDelta = radiusKm / (111.32 * cosLat);
+  return {
+    south: Math.max(-90, lat - latDelta),
+    north: Math.min(90, lat + latDelta),
+    west: Math.max(-180, lng - lngDelta),
+    east: Math.min(180, lng + lngDelta)
+  };
+}
+
+/**
+ * Deduplicates records returned from overlapping geohash prefix queries.
+ * Uses stable document ID (`id` / `branchId`) — never merges records by rounded coordinates.
+ */
+export function deduplicateBranchRecords(records) {
+  const seen = new Set();
+  const unique = [];
+  for (const rec of records) {
+    if (!rec) continue;
+    const stableKey = rec.id || rec.branchId;
+    if (stableKey) {
+      if (seen.has(stableKey)) continue;
+      seen.add(stableKey);
+    }
+    unique.push(rec);
+  }
+  return unique;
+}
+
+export function encodeCursor(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  try {
+    return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  } catch {
+    return null;
+  }
+}
+
+export function decodeCursor(cursorStr) {
+  if (!cursorStr || typeof cursorStr !== 'string') return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(cursorStr, 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed !== 'object') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Matches state filter using canonical India State/UT normalizer.
+ * Never silently guesses ambiguous state labels.
+ */
+export function matchesStateFilter(recordState, filterState) {
+  if (!filterState) return true;
+  const normFilter = normalizeIndianState(filterState);
+  const normRecord = normalizeIndianState(recordState);
+  if (!normFilter.isAmbiguous && !normRecord.isAmbiguous) {
+    return normFilter.canonicalState === normRecord.canonicalState;
+  }
+  // Exact case-insensitive fallback without guessing
+  return String(recordState || '').trim().toLowerCase() === String(filterState).trim().toLowerCase();
+}
+
+/**
+ * Strict category filter keeping Branch, ATM, CRM, CDM, Kiosk, CSC, E-lobby, Other separate.
+ * Never classifies every service point as an ATM.
+ */
+export function matchesTypeFilter(record, rawType) {
+  if (!rawType || rawType === 'All') return true;
+  const target = String(rawType).trim().toLowerCase();
+  const recType = String(record?.branch_type || record?.type || '').trim().toLowerCase();
+  return recType === target;
+}
+
+/**
+ * Runs bounded geohash prefix queries against Firestore (or an injected mock executor).
+ * Never performs unbounded collection scans.
+ */
+export async function queryFirestoreByGeohashBounds({
+  bounds,
+  precision = 4,
+  type = 'All',
+  perPrefixLimit = 50,
+  startAfterValue = null,
+  queryExecutor = null
+}) {
+  const safeLimit = Math.max(1, Math.min(Number(perPrefixLimit) || 50, MAX_PREFIX_QUERY_LIMIT));
+  const rawPrefixes = getGeohashPrefixesForBounds(
+    bounds.south,
+    bounds.west,
+    bounds.north,
+    bounds.east,
+    precision
+  );
+  const prefixes = rawPrefixes.slice(0, MAX_GEOHASH_PREFIXES);
+
+  if (typeof queryExecutor === 'function') {
+    const collected = [];
+    for (const prefix of prefixes) {
+      const docs = await queryExecutor({
+        prefix,
+        start: prefix,
+        end: `${prefix}\uf8ff`,
+        type,
+        limit: safeLimit,
+        startAfter: startAfterValue
+      });
+      if (Array.isArray(docs)) {
+        collected.push(...docs);
+      }
+    }
+    return {
+      records: deduplicateBranchRecords(collected),
+      prefixesQueried: prefixes,
+      truncatedPrefixes: rawPrefixes.length > MAX_GEOHASH_PREFIXES
+    };
+  }
+
+  if (!db) {
+    return { records: [], prefixesQueried: prefixes, truncatedPrefixes: rawPrefixes.length > MAX_GEOHASH_PREFIXES };
+  }
+
+  const colRef = collection(db, 'bank_branches');
+  const collected = [];
+
+  for (const prefix of prefixes) {
+    const constraints = [
+      fsWhere('geohash', '>=', prefix),
+      fsWhere('geohash', '<=', `${prefix}\uf8ff`)
+    ];
+    if (type && type !== 'All') {
+      constraints.push(fsWhere('branch_type', '==', type));
+    }
+    constraints.push(fsOrderBy('geohash', 'asc'));
+    if (startAfterValue) {
+      constraints.push(fsStartAfter(startAfterValue));
+    }
+    constraints.push(fsLimit(safeLimit));
+
+    const q = fsQuery(colRef, ...constraints);
+    const snap = await getDocs(q);
+    if (snap && !snap.empty) {
+      for (const docSnap of snap.docs) {
+        collected.push({ ...docSnap.data(), id: docSnap.id });
+      }
+    }
+  }
+
+  return {
+    records: deduplicateBranchRecords(collected),
+    prefixesQueried: prefixes,
+    truncatedPrefixes: rawPrefixes.length > MAX_GEOHASH_PREFIXES
+  };
 }
 
 // -------------------------------------------------------------
@@ -188,10 +370,13 @@ export async function getBranches({
   pincode,
   type = 'All',
   page = 1,
-  limit = 20
+  limit = 20,
+  cursor = null
 } = {}) {
   const { page: safePage, limit: safeLimit } = sanitizePagination(page, limit);
-  const cacheKey = `branches_${bank || ''}_${city || ''}_${state || ''}_${pincode || ''}_${type}_${safePage}_${safeLimit}`;
+  const decodedCursor = decodeCursor(cursor);
+  const stateNorm = state ? normalizeIndianState(state) : null;
+  const cacheKey = `branches_${bank || ''}_${city || ''}_${state || ''}_${pincode || ''}_${type}_${safePage}_${safeLimit}_${cursor || ''}`;
   
   const cached = getCached(cacheKey);
   if (cached) return cached;
@@ -212,12 +397,9 @@ export async function getBranches({
     );
   }
 
-  // Filter: State
+  // Filter: State (canonical India State/UT normalization without guessing)
   if (state) {
-    const qState = String(state).toLowerCase().trim();
-    filtered = filtered.filter(b => 
-      b.state && b.state.toLowerCase().includes(qState)
-    );
+    filtered = filtered.filter(b => matchesStateFilter(b.state, state));
   }
 
   // Filter: PIN Code
@@ -226,30 +408,24 @@ export async function getBranches({
     filtered = filtered.filter(b => b.pincode === qPin);
   }
 
-  // Filter: Type ('Branch' | 'ATM')
+  // Filter: Type (strictly preserves separate service-point categories)
   if (type && type !== 'All') {
-    const qType = String(type).toLowerCase().trim();
-    if (qType === 'atm') {
-      const atmMatches = filtered.filter(b => 
-        (b.branch_type && b.branch_type.toLowerCase() === 'atm') ||
-        (Array.isArray(b.services) && b.services.some(s => {
-          const sLower = String(s).toLowerCase();
-          return sLower.includes('atm') || sLower.includes('cash deposit') || sLower.includes('cdm') || sLower.includes('dispenser');
-        }))
-      );
-      // If bank has no standalone ATM kiosk in this location, preserve branches offering cash/banking services
-      filtered = atmMatches.length > 0 ? atmMatches : filtered;
-    } else {
-      filtered = filtered.filter(b => 
-        b.branch_type && b.branch_type.toLowerCase() === qType
-      );
-    }
+    filtered = filtered.filter(b => matchesTypeFilter(b, type));
   }
 
   const total = filtered.length;
   const totalPages = Math.ceil(total / safeLimit) || 1;
-  const offset = (safePage - 1) * safeLimit;
+  let offset = (safePage - 1) * safeLimit;
+  if (decodedCursor && typeof decodedCursor.id === 'string') {
+    const cursorIdx = filtered.findIndex((b) => String(b.id) === decodedCursor.id);
+    if (cursorIdx >= 0) {
+      offset = cursorIdx + 1;
+    }
+  }
   const paginatedData = filtered.slice(offset, offset + safeLimit);
+  const hasNext = offset + safeLimit < total;
+  const lastItem = paginatedData[paginatedData.length - 1];
+  const nextCursor = hasNext && lastItem ? encodeCursor({ id: String(lastItem.id) }) : null;
 
   const response = {
     success: true,
@@ -259,11 +435,13 @@ export async function getBranches({
       limit: safeLimit,
       total,
       totalPages,
-      hasNext: safePage < totalPages,
-      hasPrev: safePage > 1
+      hasNext,
+      hasPrev: offset > 0,
+      nextCursor
     },
     meta: {
       dataSource: db ? 'firebase_firestore_or_verified_baseline' : 'verified_baseline',
+      normalizedState: stateNorm ? stateNorm.canonicalState : null,
       timestamp: new Date().toISOString()
     }
   };
@@ -273,16 +451,19 @@ export async function getBranches({
 }
 
 // -------------------------------------------------------------
-// 2. GET /api/banks/nearby — Radius & Nearest-First Geo Query
+// 2. GET /api/banks/nearby — Geohash-Bounded & Nearest-First Geo Query
 // -------------------------------------------------------------
 export async function getNearbyBranches({
   lat,
   lng,
   radiusKm = 10,
   bank = 'All Banks',
+  state = null,
   type = 'All',
   page = 1,
-  limit = 50
+  limit = 50,
+  cursor = null,
+  queryExecutor = null
 } = {}) {
   // Validate coordinates
   const latitude = parseFloat(lat);
@@ -302,34 +483,71 @@ export async function getNearbyBranches({
   }
 
   const { page: safePage, limit: safeLimit } = sanitizePagination(page, limit);
-  const cacheKey = `nearby_${latitude.toFixed(3)}_${longitude.toFixed(3)}_${radius}_${bank}_${type}_${safePage}_${safeLimit}`;
+  const decodedCursor = decodeCursor(cursor);
+  const stateNorm = state ? normalizeIndianState(state) : null;
+  const cacheKey = `nearby_${latitude.toFixed(3)}_${longitude.toFixed(3)}_${radius}_${bank}_${state || ''}_${type}_${safePage}_${safeLimit}_${cursor || ''}`;
 
-  const cached = getCached(cacheKey);
-  if (cached) return cached;
+  if (!queryExecutor) {
+    const cached = getCached(cacheKey);
+    if (cached) return cached;
+  }
 
-  const allRecords = await fetchAllVerifiedRecords();
+  const bounds = computeBoundsForRadius(latitude, longitude, radius);
+  const precision = selectGeohashPrecisionForRadius(radius);
+  let candidateRecords = [];
+  let prefixesQueried = [];
+  let dataSource = 'verified_baseline_fallback';
+
+  // Try bounded geohash query first (never full collection scan)
+  if (queryExecutor || db) {
+    try {
+      const geoRes = await queryFirestoreByGeohashBounds({
+        bounds,
+        precision,
+        type,
+        perPrefixLimit: Math.min(MAX_PREFIX_QUERY_LIMIT, Math.max(safeLimit * 2, 50)),
+        startAfterValue: decodedCursor?.geohash || null,
+        queryExecutor
+      });
+      prefixesQueried = geoRes.prefixesQueried;
+      if (geoRes.records.length > 0) {
+        candidateRecords = geoRes.records;
+        dataSource = queryExecutor ? 'mock_geohash_query' : 'firestore_geohash_query';
+      }
+    } catch (err) {
+      console.warn('[BankService] Bounded geohash query unavailable, using local fallback:', err.message);
+    }
+  }
+
+  // Graceful fallback to verified 297 official baseline records when Firestore is empty/offline
+  if (candidateRecords.length === 0 && !queryExecutor) {
+    candidateRecords = deduplicateBranchRecords(
+      BANK_BRANCHES.map((b) => ({
+        ...b,
+        geohash: b.geohash || encodeGeohash(b.latitude, b.longitude, 6)
+      }))
+    );
+  }
+
   const matched = [];
   const qBank = bank && bank !== 'All Banks' ? String(bank).toLowerCase().trim() : null;
-  const qType = type && type !== 'All' ? String(type).toLowerCase().trim() : null;
 
-  for (const branch of allRecords) {
+  for (const branch of candidateRecords) {
+    if (branch.latitude === undefined || branch.longitude === undefined) continue;
+
     // Bank check
     if (qBank && !isSameBank(qBank, branch.bank_name)) {
       continue;
     }
 
-    // Type check
-    if (qType) {
-      const isAtm = qType === 'atm';
-      const bType = String(branch.branch_type || '').toLowerCase();
-      const matchesType = bType === qType ||
-        (isAtm && (bType.includes('atm') || (Array.isArray(branch.services) && branch.services.some(s => {
-          const sLower = String(s).toLowerCase();
-          return sLower.includes('atm') || sLower.includes('cash deposit') || sLower.includes('cdm');
-        }))));
-      if (!matchesType) {
-        continue;
-      }
+    // State check (canonical normalization)
+    if (state && !matchesStateFilter(branch.state, state)) {
+      continue;
+    }
+
+    // Strict category check (preserves Branch, ATM, CRM, CDM, Kiosk, CSC separately)
+    if (!matchesTypeFilter(branch, type)) {
+      continue;
     }
 
     // Distance calculation
@@ -346,13 +564,31 @@ export async function getNearbyBranches({
     }
   }
 
-  // Strict Nearest-First Sorting
-  matched.sort((a, b) => a.distanceKm - b.distanceKm);
+  // Strict Nearest-First Sorting (stable tie-breaker by id)
+  matched.sort((a, b) => {
+    if (a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
+    return String(a.id || '').localeCompare(String(b.id || ''));
+  });
 
   const total = matched.length;
   const totalPages = Math.ceil(total / safeLimit) || 1;
-  const offset = (safePage - 1) * safeLimit;
+  let offset = (safePage - 1) * safeLimit;
+  if (decodedCursor && typeof decodedCursor.id === 'string') {
+    const idx = matched.findIndex((b) => String(b.id) === decodedCursor.id);
+    if (idx >= 0) {
+      offset = idx + 1;
+    }
+  }
   const paginatedData = matched.slice(offset, offset + safeLimit);
+  const hasNext = offset + safeLimit < total;
+  const lastItem = paginatedData[paginatedData.length - 1];
+  const nextCursor = hasNext && lastItem
+    ? encodeCursor({
+        id: String(lastItem.id),
+        distanceKm: lastItem.distanceKm,
+        geohash: lastItem.geohash || encodeGeohash(lastItem.latitude, lastItem.longitude, 6)
+      })
+    : null;
 
   const response = {
     success: true,
@@ -362,23 +598,29 @@ export async function getNearbyBranches({
       limit: safeLimit,
       total,
       totalPages,
-      hasNext: safePage < totalPages,
-      hasPrev: safePage > 1
+      hasNext,
+      hasPrev: offset > 0,
+      nextCursor
     },
     query: {
       latitude,
       longitude,
       radiusKm: radius,
       bank: bank || 'All Banks',
+      state: stateNorm ? (stateNorm.canonicalState || state) : null,
       type: type || 'All'
     },
     meta: {
-      dataSource: 'verified_dataset_api',
+      dataSource,
+      geohashPrecision: precision,
+      geohashPrefixCount: prefixesQueried.length,
       timestamp: new Date().toISOString()
     }
   };
 
-  setCached(cacheKey, response);
+  if (!queryExecutor) {
+    setCached(cacheKey, response);
+  }
   return response;
 }
 

@@ -73,7 +73,8 @@ export default async function handler(req, res) {
       pincode,
       type = 'All',
       page = 1,
-      limit = 20
+      limit = 20,
+      cursor = null
     } = query;
 
     const result = await getBranches({
@@ -83,7 +84,8 @@ export default async function handler(req, res) {
       pincode,
       type,
       page,
-      limit
+      limit,
+      cursor
     });
 
     res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=300');
