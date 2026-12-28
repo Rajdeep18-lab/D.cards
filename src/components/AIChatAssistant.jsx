@@ -1214,11 +1214,15 @@ function AIChatAssistant({
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsOpen(true)}
           aria-label="Open D.CARD AI Assistance"
-          className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#006B50] hover:bg-[#064E3B] text-white font-bold text-xs shadow-lg shadow-emerald-900/25 border border-[#159B72]/30 cursor-pointer transition-all"
+          title={isHindi ? 'D.CARD एआई सहायता' : 'D.CARD AI Assistance'}
+          className="relative flex items-center justify-center sm:gap-2.5 w-11 h-11 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full bg-[#006B50] hover:bg-[#064E3B] text-white font-bold text-xs shadow-lg shadow-emerald-900/25 border border-[#159B72]/30 cursor-pointer transition-all"
         >
-          <Bot className="w-4 h-4" />
-          <span>{isHindi ? 'D.CARD एआई सहायता' : 'D.CARD AI Assistance'}</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400 border border-white shadow-sm" title="Online" />
+          <Bot className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="hidden sm:inline">{isHindi ? 'D.CARD एआई सहायता' : 'D.CARD AI Assistance'}</span>
+          <span
+            className="absolute top-0.5 right-0.5 sm:static w-2.5 h-2.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 border-2 sm:border border-white shadow-sm"
+            title="Online"
+          />
         </motion.button>
       )}
 

@@ -59,6 +59,7 @@ function MapTilerMap({
 
   const [sdkStatus, setSdkStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const [errorMessage, setErrorMessage] = useState(null);
+  const [currentZoom, setCurrentZoom] = useState(12);
 
   const apiKey = import.meta.env.MAPTILER_API_KEY || import.meta.env.VITE_MAPTILER_API_KEY || '';
   const isKeyConfigured = apiKey && apiKey.trim() !== '' && apiKey !== 'your-maptiler-api-key';
@@ -127,7 +128,14 @@ function MapTilerMap({
 
         map.on('load', () => {
           if (isSubscribed) {
+            setCurrentZoom(map.getZoom());
             setSdkStatus('ready');
+          }
+        });
+
+        map.on('zoomend', () => {
+          if (isSubscribed) {
+            setCurrentZoom(map.getZoom());
           }
         });
 
@@ -219,7 +227,7 @@ function MapTilerMap({
         .addTo(map);
     }
 
-    // C. Place Branch Markers
+    // C. Place Clustered or Individual Branch Markers
     const bounds = new window.maptilersdk.LngLatBounds();
     let hasPoints = false;
 
@@ -228,7 +236,64 @@ function MapTilerMap({
       hasPoints = true;
     }
 
-    branches.forEach((branch) => {
+    const validBranches = branches.filter((branch) => {
+      const lat = Number(branch.latitude);
+      const lng = Number(branch.longitude);
+      return !isNaN(lat) && !isNaN(lng) && lat >= 6.0 && lat <= 38.0 && lng >= 68.0 && lng <= 98.0;
+    });
+
+    // Grid-based marker clustering at lower zoom levels (zoom < 12)
+    const shouldCluster = currentZoom < 12 && validBranches.length > 6;
+    if (shouldCluster) {
+      const cellDeg = currentZoom < 7 ? 1.5 : currentZoom < 9 ? 0.5 : 0.12;
+      const clusters = new Map();
+      for (const b of validBranches) {
+        const lat = Number(b.latitude);
+        const lng = Number(b.longitude);
+        const key = `${Math.floor(lat / cellDeg)}_${Math.floor(lng / cellDeg)}`;
+        if (!clusters.has(key)) clusters.set(key, { lats: [], lngs: [], items: [] });
+        const cl = clusters.get(key);
+        cl.lats.push(lat);
+        cl.lngs.push(lng);
+        cl.items.push(b);
+      }
+
+      clusters.forEach((cl) => {
+        const avgLat = cl.lats.reduce((a, c) => a + c, 0) / cl.lats.length;
+        const avgLng = cl.lngs.reduce((a, c) => a + c, 0) / cl.lngs.length;
+        bounds.extend([avgLng, avgLat]);
+        hasPoints = true;
+
+        if (cl.items.length > 1) {
+          const clusterEl = document.createElement('div');
+          clusterEl.className = 'cursor-pointer transition-transform hover:scale-110';
+          clusterEl.setAttribute('role', 'button');
+          clusterEl.setAttribute('aria-label', `${cl.items.length} banking locations cluster`);
+          clusterEl.innerHTML = `<div class="w-9 h-9 rounded-full bg-[#006B50] text-white border-2 border-white shadow-lg flex items-center justify-center text-xs font-black">${cl.items.length}</div>`;
+          const marker = new window.maptilersdk.Marker({ element: clusterEl })
+            .setLngLat([avgLng, avgLat])
+            .addTo(map);
+          clusterEl.addEventListener('click', () => {
+            map.flyTo({ center: [avgLng, avgLat], zoom: Math.min(14, currentZoom + 2), duration: 700 });
+          });
+          markersRef.current.push({ id: `cluster_${avgLat}_${avgLng}`, marker });
+        } else {
+          const branch = cl.items[0];
+          const lat = Number(branch.latitude);
+          const lng = Number(branch.longitude);
+          const bankName = branch.bank_name || branch.bankName || branch.bankId || 'Bank';
+          const branchName = branch.branch_name || branch.branchName || 'Branch';
+          const branchType = branch.branch_type || branch.branchType || 'Branch';
+          const color = getBankColor(bankName);
+          const singleEl = document.createElement('div');
+          singleEl.className = 'cursor-pointer hover:scale-110 transition-transform';
+          singleEl.innerHTML = `<div style="background-color:${color};" class="px-2 py-1 rounded-lg text-white font-black text-[10px] shadow-md border-2 border-white flex items-center gap-1"><span>${branchType === 'ATM' ? '🏧' : '🏦'}</span><span class="max-w-[70px] truncate">${escapeHtml(bankName)}</span></div>`;
+          const marker = new window.maptilersdk.Marker({ element: singleEl }).setLngLat([lng, lat]).addTo(map);
+          singleEl.addEventListener('click', () => { if (onSelectBranch) onSelectBranch(branch); });
+          markersRef.current.push({ id: branch.id || branch.branchId || `${lat}_${lng}`, marker, branch });
+        }
+      });
+    } else validBranches.forEach((branch) => {
       const lat = Number(branch.latitude);
       const lng = Number(branch.longitude);
       // Validate coordinates within India bounds
@@ -315,7 +380,7 @@ function MapTilerMap({
       });
       markersRef.current = [];
     };
-  }, [branches, userCoords, sdkStatus, onSelectBranch]);
+  }, [branches, userCoords, sdkStatus, onSelectBranch, currentZoom, focusedBranch]);
 
   // 3. React to focusedBranch change (from card click or View on Map)
   useEffect(() => {

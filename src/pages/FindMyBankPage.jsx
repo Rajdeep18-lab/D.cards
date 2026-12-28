@@ -19,11 +19,15 @@ import {
   ChevronRight,
   ShieldCheck,
   Sparkles,
-  X
+  X,
+  Heart,
+  Share2,
+  Check
 } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
 import { useAppLocation } from '../context/LocationContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useChristmasTheme } from '../context/ChristmasThemeContext';
 import MapTilerMap from '../components/MapTilerMap';
 import BranchDetailsModal from '../components/BranchDetailsModal';
 import { 
@@ -62,6 +66,7 @@ const QUICK_TEST_CITIES = [
 
 export default function FindMyBankPage() {
   const { language, isHindi, t } = useLanguage();
+  const { isChristmasActive } = useChristmasTheme();
   useSEO({
     title: isHindi
       ? 'मेरा बैंक खोजें — निकटतम बैंक शाखा एवं एटीएम | D.CARD'
@@ -110,6 +115,8 @@ export default function FindMyBankPage() {
   const [searchMode, setSearchMode] = useState('city'); // 'city' | 'ifsc' | 'pin'
   const [selectedRegion, setSelectedRegion] = useState('All India');
   const [sortBy, setSortBy] = useState('nearest'); // 'nearest' | 'bank' | 'name'
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
   const [favouriteBranchIds, setFavouriteBranchIds] = useState(() => {
     try {
       const raw = localStorage.getItem('dcard_favourite_branches');
@@ -272,7 +279,45 @@ export default function FindMyBankPage() {
     });
   }, [apiData, currentFilterKey, userCoords, radiusKm, selectedBank, typeFilter]);
 
-  // 2. Calculate branch counts for every bank within the current radius
+  // 2. Apply Region filter, Favourites filter, Sorting, and Pagination
+  const displayedBranches = useMemo(() => {
+    const REGION_STATES = {
+      North: ['punjab', 'chandigarh', 'haryana', 'delhi', 'himachal pradesh', 'uttarakhand', 'jammu and kashmir', 'jammu & kashmir', 'ladakh', 'rajasthan', 'uttar pradesh'],
+      West: ['maharashtra', 'gujarat', 'goa', 'dadra and nagar haveli and daman and diu'],
+      South: ['karnataka', 'tamil nadu', 'kerala', 'andhra pradesh', 'telangana', 'puducherry', 'lakshadweep', 'andaman and nicobar islands', 'andaman & nicobar'],
+      East: ['west bengal', 'odisha', 'bihar', 'jharkhand', 'assam', 'sikkim', 'arunachal pradesh', 'manipur', 'meghalaya', 'mizoram', 'nagaland', 'tripura'],
+      Central: ['madhya pradesh', 'chhattisgarh']
+    };
+
+    let list = Array.isArray(nearbyBranches) ? [...nearbyBranches] : [];
+    if (selectedRegion !== 'All India') {
+      const allowed = new Set(REGION_STATES[selectedRegion] || []);
+      list = list.filter((b) => allowed.has(String(b.state || '').trim().toLowerCase()));
+    }
+    if (showSavedOnly) {
+      const favSet = new Set(favouriteBranchIds);
+      list = list.filter((b) => favSet.has(b.id || b.branchId));
+    }
+    if (sortBy === 'bank') {
+      list.sort((a, b) => String(a.bank_name || '').localeCompare(String(b.bank_name || '')));
+    } else if (sortBy === 'name') {
+      list.sort((a, b) => String(a.branch_name || '').localeCompare(String(b.branch_name || '')));
+    } else {
+      list.sort((a, b) => Number(a.distanceKm ?? a.distance ?? 9999) - Number(b.distanceKm ?? b.distance ?? 9999));
+    }
+    return list;
+  }, [nearbyBranches, selectedRegion, showSavedOnly, favouriteBranchIds, sortBy]);
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [selectedRegion, selectedBank, typeFilter, radiusKm, showSavedOnly, sortBy]);
+
+  const paginatedBranches = useMemo(
+    () => displayedBranches.slice(0, visibleCount),
+    [displayedBranches, visibleCount]
+  );
+
+  // 3. Calculate branch counts for every bank within the current radius
   const branchCountsByBank = useMemo(() => {
     return getBranchCountsByBank({
       userLat: userCoords?.lat,
@@ -706,8 +751,12 @@ export default function FindMyBankPage() {
                 onClick={() => setSelectedRegion(region)}
                 className={`px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                   selectedRegion === region
-                    ? 'bg-[#A20D22]/10 text-[#800E20] border-[#A20D22]/50 shadow-2xs'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-[#A20D22]/40'
+                    ? isChristmasActive
+                      ? 'bg-[#A20D22]/10 text-[#800E20] border-[#A20D22]/50 shadow-2xs'
+                      : 'bg-[#006B50] text-white border-[#006B50] shadow-xs'
+                    : isChristmasActive
+                      ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-[#A20D22]/40'
+                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-[#DCE9E1] dark:border-slate-800 hover:border-[#159B72] hover:text-[#006B50]'
                 }`}
               >
                 {region}
@@ -1036,8 +1085,8 @@ export default function FindMyBankPage() {
                 <span>{t('findBanks.nearbyBanksBranches', 'Nearby Banks & Branches')}</span>
                 <span className="text-xs px-2.5 py-1 rounded-full bg-[#EEF4EE] dark:bg-[#123C30]/40 text-[#064E3B] dark:text-emerald-200 font-extrabold">
                   {isHindi 
-                    ? `${nearbyBranches.length} शाखाएं मिलीं` 
-                    : `${nearbyBranches.length} ${nearbyBranches.length === 1 ? 'branch found' : 'branches found'}`}
+                    ? `${displayedBranches.length} शाखाएं मिलीं` 
+                    : `${displayedBranches.length} ${displayedBranches.length === 1 ? 'branch found' : 'branches found'}`}
                 </span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
@@ -1051,7 +1100,19 @@ export default function FindMyBankPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setShowSavedOnly((prev) => !prev)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
+                  showSavedOnly
+                    ? 'bg-[#A20D22] text-white border-[#A20D22]'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#A20D22]/40'
+                }`}
+              >
+                <Heart className={`w-3.5 h-3.5 ${showSavedOnly ? 'fill-current' : ''}`} />
+                <span>{isHindi ? 'सहेजे गए' : 'Saved'} ({favouriteBranchIds.length})</span>
+              </button>
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {isHindi ? 'क्रम:' : 'Sort by:'}
               </span>
@@ -1075,8 +1136,8 @@ export default function FindMyBankPage() {
             )}
           </div>
 
-          {/* Empty State when no branches found within radius */}
-          {nearbyBranches.length === 0 ? (
+          {/* Empty State when no branches match filters */}
+          {displayedBranches.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1115,19 +1176,42 @@ export default function FindMyBankPage() {
               </div>
             </motion.div>
           ) : (
-            /* Branch Cards Grid */
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
-              <AnimatePresence>
-                {nearbyBranches.map((branch) => (
-                  <BranchCard
-                    key={branch.id}
-                    branch={branch}
-                    onViewOnMap={() => handleViewOnMap(branch)}
-                    onOpenDetails={() => setSelectedBranchForModal(branch)}
-                    isFocused={focusedBranch?.id === branch.id}
-                  />
-                ))}
-              </AnimatePresence>
+            /* Branch Cards Grid + Load More Pagination */
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
+                <AnimatePresence>
+                  {paginatedBranches.map((branch) => {
+                    const bid = branch.id || branch.branchId;
+                    return (
+                      <BranchCard
+                        key={bid}
+                        branch={branch}
+                        onViewOnMap={() => handleViewOnMap(branch)}
+                        onOpenDetails={() => {
+                          recordRecentBranch(bid);
+                          setSelectedBranchForModal(branch);
+                        }}
+                        isFocused={focusedBranch?.id === branch.id}
+                        isFavourite={favouriteBranchIds.includes(bid)}
+                        onToggleFavourite={() => toggleFavouriteBranch(bid)}
+                      />
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+              {displayedBranches.length > visibleCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 12)}
+                    className="px-6 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#006B50]/40 text-[#006B50] dark:text-[#159B72] text-xs font-extrabold hover:bg-[#FAF9F4] dark:hover:bg-slate-800 shadow-xs cursor-pointer transition-all"
+                  >
+                    {isHindi
+                      ? `और दिखाएं (${displayedBranches.length - visibleCount} शेष)`
+                      : `Load More (${displayedBranches.length - visibleCount} remaining)`}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -1150,8 +1234,22 @@ export default function FindMyBankPage() {
 /**
  * Individual Bank Branch Card Component
  */
-function BranchCard({ branch, onViewOnMap, onOpenDetails, isFocused }) {
+function BranchCard({ branch, onViewOnMap, onOpenDetails, isFocused, isFavourite = false, onToggleFavourite = null }) {
   const { isHindi, t } = useLanguage();
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const handleShare = (e) => {
+    e.stopPropagation();
+    const text = `${branch.bank_name} — ${branch.branch_name}\n${branch.address}, ${branch.city}, ${branch.state} - ${branch.pincode}\nIFSC: ${branch.ifsc || 'N/A'}\nCoords: ${branch.latitude}, ${branch.longitude}`;
+    if (navigator.share) {
+      navigator.share({ title: branch.branch_name, text }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        setCopiedShare(true);
+        setTimeout(() => setCopiedShare(false), 1800);
+      }).catch(() => {});
+    }
+  };
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
@@ -1186,10 +1284,39 @@ function BranchCard({ branch, onViewOnMap, onOpenDetails, isFocused }) {
             </div>
           </div>
 
-          {/* Distance Badge */}
-          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-xs font-black shrink-0 whitespace-nowrap">
-            {branch.distanceFormatted}
-          </span>
+          {/* Distance Badge + Favourite & Share Actions */}
+          <div className="flex flex-col items-end gap-1.5 shrink-0">
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-xs font-black whitespace-nowrap">
+              {branch.distanceFormatted}
+            </span>
+            <div className="flex items-center gap-1">
+              {onToggleFavourite && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFavourite();
+                  }}
+                  aria-label={isFavourite ? 'Remove from favourites' : 'Save to favourites'}
+                  className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                    isFavourite
+                      ? 'bg-[#A20D22]/10 border-[#A20D22]/30 text-[#A20D22]'
+                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#A20D22]'
+                  }`}
+                >
+                  <Heart className={`w-3.5 h-3.5 ${isFavourite ? 'fill-current' : ''}`} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share branch location"
+                className="p-1.5 rounded-lg border bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#006B50] transition-colors cursor-pointer"
+              >
+                {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Address */}

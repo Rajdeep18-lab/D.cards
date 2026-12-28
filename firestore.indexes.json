@@ -23,6 +23,48 @@
         { "fieldPath": "userId", "order": "ASCENDING" },
         { "fieldPath": "comparedAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "bank_branches",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "geohash", "order": "ASCENDING" },
+        { "fieldPath": "branch_type", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "bank_branches",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "state", "order": "ASCENDING" },
+        { "fieldPath": "district", "order": "ASCENDING" },
+        { "fieldPath": "bankId", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "bank_branches",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "state", "order": "ASCENDING" },
+        { "fieldPath": "bankId", "order": "ASCENDING" },
+        { "fieldPath": "branch_type", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "bank_branches",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "pincode", "order": "ASCENDING" },
+        { "fieldPath": "bankId", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "bank_branches",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "importBatchId", "order": "ASCENDING" },
+        { "fieldPath": "sourceType", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []
