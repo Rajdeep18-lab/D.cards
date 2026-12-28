@@ -28,8 +28,8 @@
       "collectionGroup": "bank_branches",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "geohash", "order": "ASCENDING" },
-        { "fieldPath": "branch_type", "order": "ASCENDING" }
+        { "fieldPath": "branch_type", "order": "ASCENDING" },
+        { "fieldPath": "geohash", "order": "ASCENDING" }
       ]
     },
     {

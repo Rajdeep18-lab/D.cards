@@ -506,7 +506,6 @@ export async function getNearbyBranches({
         precision,
         type,
         perPrefixLimit: Math.min(MAX_PREFIX_QUERY_LIMIT, Math.max(safeLimit * 2, 50)),
-        startAfterValue: decodedCursor?.geohash || null,
         queryExecutor
       });
       prefixesQueried = geoRes.prefixesQueried;

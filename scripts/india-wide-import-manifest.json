@@ -1,0 +1,278 @@
+{
+  "generatedAt": "2026-12-28T15:28:50.603Z",
+  "mode": "READ_ONLY_NATIONWIDE_MANIFEST_ZERO_WRITES",
+  "importBatchId": "india-wide-rbi-2025-12-28-v1",
+  "sourceAttribution": "Reserve Bank of India, DataMeet. Bank Branches and Service Points (RBI). 2025.",
+  "totals": {
+    "sourceBranchRows": 162114,
+    "sourceServicePointRows": 216858,
+    "totalSourceRecords": 378972,
+    "uniqueBanksInBranches": 137,
+    "uniqueBanksInServicePoints": 67,
+    "canonicalStatesAndUTsCovered": "36/36",
+    "ambiguousBranchStates": [],
+    "ambiguousServicePointStates": []
+  },
+  "dataQuality": {
+    "invalidBranchCoords": 0,
+    "missingBranchIfsc": 5897,
+    "invalidSpCoords": 0,
+    "missingSpIfsc": 192319,
+    "intraBranchDuplicatesSkipped": 16408,
+    "officialBranchMatchesSkipped": 251,
+    "officialSpMatchesSkipped": 176,
+    "spFoldedStrictIfsc": 22521
+  },
+  "plannedWrites": {
+    "newBranchCandidates": 145455,
+    "newSeparateServicePointCandidates": 194161,
+    "separateServicePointCategories": {
+      "ATM": 143456,
+      "CRM": 47600,
+      "KIOSK": 1483,
+      "OTHER": 419,
+      "CDM": 685,
+      "E_LOBBY": 330,
+      "CSC": 188
+    },
+    "importHistoryDocs": 1,
+    "totalPlannedFirestoreDocs": 339616,
+    "totalPlannedFirestoreWrites": 339617,
+    "batchSize": 400,
+    "estimatedBatches": 850
+  },
+  "protectionAndQuarantine": {
+    "existingOfficialProtectedCount": 297,
+    "legitimateUnchangedRecords": 2,
+    "unresolvedQuarantinedRecords": 15,
+    "coordinateOnlyFoldingPerformed": false,
+    "rollbackFilter": "importBatchId == 'india-wide-rbi-2025-12-28-v1' && sourceType == 'directory'"
+  },
+  "stateStats": {
+    "Andaman and Nicobar Islands": {
+      "rawBranches": 27,
+      "newBranches": 27,
+      "rawServicePoints": 44,
+      "newServicePoints": 43
+    },
+    "Andhra Pradesh": {
+      "rawBranches": 8051,
+      "newBranches": 7727,
+      "rawServicePoints": 9985,
+      "newServicePoints": 9301
+    },
+    "Arunachal Pradesh": {
+      "rawBranches": 227,
+      "newBranches": 194,
+      "rawServicePoints": 323,
+      "newServicePoints": 296
+    },
+    "Assam": {
+      "rawBranches": 2745,
+      "newBranches": 2677,
+      "rawServicePoints": 4298,
+      "newServicePoints": 3976
+    },
+    "Bihar": {
+      "rawBranches": 8027,
+      "newBranches": 5872,
+      "rawServicePoints": 6986,
+      "newServicePoints": 5496
+    },
+    "Chandigarh": {
+      "rawBranches": 414,
+      "newBranches": 409,
+      "rawServicePoints": 671,
+      "newServicePoints": 609
+    },
+    "Chhattisgarh": {
+      "rawBranches": 3136,
+      "newBranches": 3098,
+      "rawServicePoints": 3523,
+      "newServicePoints": 3335
+    },
+    "Dadra and Nagar Haveli and Daman and Diu": {
+      "rawBranches": 106,
+      "newBranches": 106,
+      "rawServicePoints": 265,
+      "newServicePoints": 249
+    },
+    "Delhi": {
+      "rawBranches": 3816,
+      "newBranches": 3764,
+      "rawServicePoints": 7403,
+      "newServicePoints": 6792
+    },
+    "Goa": {
+      "rawBranches": 660,
+      "newBranches": 657,
+      "rawServicePoints": 1006,
+      "newServicePoints": 878
+    },
+    "Gujarat": {
+      "rawBranches": 9327,
+      "newBranches": 8680,
+      "rawServicePoints": 12472,
+      "newServicePoints": 10795
+    },
+    "Haryana": {
+      "rawBranches": 5577,
+      "newBranches": 4876,
+      "rawServicePoints": 6481,
+      "newServicePoints": 6052
+    },
+    "Himachal Pradesh": {
+      "rawBranches": 1782,
+      "newBranches": 1507,
+      "rawServicePoints": 1906,
+      "newServicePoints": 1824
+    },
+    "Jammu and Kashmir": {
+      "rawBranches": 1953,
+      "newBranches": 1626,
+      "rawServicePoints": 2924,
+      "newServicePoints": 1846
+    },
+    "Jharkhand": {
+      "rawBranches": 3448,
+      "newBranches": 2991,
+      "rawServicePoints": 3571,
+      "newServicePoints": 2831
+    },
+    "Karnataka": {
+      "rawBranches": 11281,
+      "newBranches": 11047,
+      "rawServicePoints": 17415,
+      "newServicePoints": 13813
+    },
+    "Kerala": {
+      "rawBranches": 7196,
+      "newBranches": 7180,
+      "rawServicePoints": 10705,
+      "newServicePoints": 8678
+    },
+    "Ladakh": {
+      "rawBranches": 99,
+      "newBranches": 95,
+      "rawServicePoints": 169,
+      "newServicePoints": 109
+    },
+    "Lakshadweep": {
+      "rawBranches": 15,
+      "newBranches": 15,
+      "rawServicePoints": 24,
+      "newServicePoints": 11
+    },
+    "Madhya Pradesh": {
+      "rawBranches": 7811,
+      "newBranches": 6394,
+      "rawServicePoints": 9499,
+      "newServicePoints": 9082
+    },
+    "Maharashtra": {
+      "rawBranches": 14389,
+      "newBranches": 14109,
+      "rawServicePoints": 23694,
+      "newServicePoints": 22558
+    },
+    "Manipur": {
+      "rawBranches": 250,
+      "newBranches": 224,
+      "rawServicePoints": 389,
+      "newServicePoints": 374
+    },
+    "Meghalaya": {
+      "rawBranches": 381,
+      "newBranches": 293,
+      "rawServicePoints": 647,
+      "newServicePoints": 559
+    },
+    "Mizoram": {
+      "rawBranches": 236,
+      "newBranches": 132,
+      "rawServicePoints": 190,
+      "newServicePoints": 182
+    },
+    "Nagaland": {
+      "rawBranches": 229,
+      "newBranches": 217,
+      "rawServicePoints": 358,
+      "newServicePoints": 345
+    },
+    "Odisha": {
+      "rawBranches": 5820,
+      "newBranches": 4756,
+      "rawServicePoints": 7479,
+      "newServicePoints": 6988
+    },
+    "Puducherry": {
+      "rawBranches": 281,
+      "newBranches": 231,
+      "rawServicePoints": 546,
+      "newServicePoints": 494
+    },
+    "Punjab": {
+      "rawBranches": 6811,
+      "newBranches": 6323,
+      "rawServicePoints": 7795,
+      "newServicePoints": 6954
+    },
+    "Rajasthan": {
+      "rawBranches": 6875,
+      "newBranches": 5873,
+      "rawServicePoints": 6901,
+      "newServicePoints": 6699
+    },
+    "Sikkim": {
+      "rawBranches": 182,
+      "newBranches": 181,
+      "rawServicePoints": 203,
+      "newServicePoints": 190
+    },
+    "Tamil Nadu": {
+      "rawBranches": 12949,
+      "newBranches": 12046,
+      "rawServicePoints": 25290,
+      "newServicePoints": 21960
+    },
+    "Telangana": {
+      "rawBranches": 6165,
+      "newBranches": 6077,
+      "rawServicePoints": 9328,
+      "newServicePoints": 8910
+    },
+    "Tripura": {
+      "rawBranches": 622,
+      "newBranches": 473,
+      "rawServicePoints": 587,
+      "newServicePoints": 533
+    },
+    "Uttar Pradesh": {
+      "rawBranches": 19049,
+      "newBranches": 14566,
+      "rawServicePoints": 18956,
+      "newServicePoints": 17610
+    },
+    "Uttarakhand": {
+      "rawBranches": 2289,
+      "newBranches": 1993,
+      "rawServicePoints": 2716,
+      "newServicePoints": 2467
+    },
+    "West Bengal": {
+      "rawBranches": 9888,
+      "newBranches": 9019,
+      "rawServicePoints": 12109,
+      "newServicePoints": 11322
+    }
+  },
+  "safetyVerification": {
+    "firestoreWritesExecuted": 0,
+    "productionImportsExecuted": 0,
+    "branchesJsModified": false,
+    "indexesDeployed": false,
+    "rulesDeployed": false,
+    "githubPushes": 0,
+    "vercelDeployments": 0
+  }
+}
