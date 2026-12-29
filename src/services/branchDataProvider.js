@@ -157,7 +157,8 @@ export async function getBranches({
       total,
       totalPages,
       hasNext: safePage < totalPages,
-      hasPrev: safePage > 1
+      hasPrev: safePage > 1,
+      nextCursor: null
     },
     source: 'fallback'
   };
@@ -178,16 +179,25 @@ export async function getNearbyBranches({
   lng,
   radiusKm = 10,
   bank = 'All Banks',
+  state = null,
   type = 'All',
   page = 1,
   limit = 50,
+  cursor = null,
   signal
 } = {}) {
   if (lat === undefined || lng === undefined || lat === null || lng === null) {
-    return { success: true, data: [], pagination: { total: 0, page: 1, limit, totalPages: 1 }, source: 'empty' };
+    return {
+      success: true,
+      data: [],
+      pagination: { total: 0, page: 1, limit, totalPages: 1, hasNext: false, hasPrev: false, nextCursor: null },
+      source: 'empty'
+    };
   }
 
-  const cacheKey = `client_nearby_${Number(lat).toFixed(3)}_${Number(lng).toFixed(3)}_${radiusKm}_${bank}_${type}_${page}_${limit}`;
+  const safeState = state ? String(state).trim() : '';
+  const safeCursor = cursor ? String(cursor).trim() : '';
+  const cacheKey = `client_nearby_${Number(lat).toFixed(3)}_${Number(lng).toFixed(3)}_${radiusKm}_${bank}_${safeState}_${type}_${page}_${limit}_${safeCursor}`;
   const cached = getFromClientCache(cacheKey);
   if (cached) return cached;
 
@@ -200,6 +210,8 @@ export async function getNearbyBranches({
     page: String(page),
     limit: String(limit)
   });
+  if (safeState) params.set('state', safeState);
+  if (safeCursor) params.set('cursor', safeCursor);
 
   try {
     const res = await fetch(`/api/banks/nearby?${params.toString()}`, {
@@ -223,11 +235,15 @@ export async function getNearbyBranches({
   // MIGRATION FALLBACK — REMOVE AFTER API STABILITY VERIFICATION
   const allBranches = getAllBranches();
   const qBank = bank && bank !== 'All Banks' ? String(bank).toLowerCase().trim() : null;
+  const qState = safeState ? safeState.toLowerCase() : null;
   const qType = type && type !== 'All' ? String(type).toLowerCase().trim() : null;
   const matched = [];
 
   for (const branch of allBranches) {
     if (qBank && (!branch.bank_name || (!branch.bank_name.toLowerCase().includes(qBank) && !qBank.includes(branch.bank_name.toLowerCase())))) {
+      continue;
+    }
+    if (qState && String(branch.state || '').trim().toLowerCase() !== qState) {
       continue;
     }
     if (qType && (!branch.branch_type || branch.branch_type.toLowerCase() !== qType)) {
@@ -264,7 +280,8 @@ export async function getNearbyBranches({
       total,
       totalPages,
       hasNext: safePage < totalPages,
-      hasPrev: safePage > 1
+      hasPrev: safePage > 1,
+      nextCursor: null
     },
     source: 'fallback'
   };

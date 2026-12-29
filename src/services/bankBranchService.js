@@ -22,9 +22,11 @@ export async function fetchNearbyBranchesAsync({
   userLng,
   radiusKm = 10,
   bankFilter = 'All Banks',
+  state = null,
   typeFilter = 'All',
   page = 1,
   limit = 50,
+  cursor = null,
   signal
 } = {}) {
   return getNearbyBranchesFromProvider({
@@ -32,9 +34,11 @@ export async function fetchNearbyBranchesAsync({
     lng: userLng,
     radiusKm,
     bank: bankFilter,
+    state,
     type: typeFilter,
     page,
     limit,
+    cursor,
     signal
   });
 }

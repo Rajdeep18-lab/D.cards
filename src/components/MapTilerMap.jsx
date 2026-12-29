@@ -43,6 +43,20 @@ function getBankColor(bankName) {
   return '#006B50';
 }
 
+function getCategoryMarkerMeta(branchType) {
+  const upper = String(branchType || 'Branch').trim().toUpperCase();
+  switch (upper) {
+    case 'ATM': return { icon: '🏧', label: 'ATM', accent: '#159B72' };
+    case 'CRM': return { icon: '♻️', label: 'CRM', accent: '#B45309' };
+    case 'CDM': return { icon: '💵', label: 'CDM', accent: '#92400E' };
+    case 'KIOSK': return { icon: '🖥️', label: 'Kiosk', accent: '#0F766E' };
+    case 'CSC': return { icon: '🏛️', label: 'CSC', accent: '#7C2D12' };
+    case 'E_LOBBY': return { icon: '⚡', label: 'E-Lobby', accent: '#047857' };
+    case 'OTHER': return { icon: '📍', label: 'Service Point', accent: '#475569' };
+    default: return { icon: '🏦', label: 'Branch', accent: null };
+  }
+}
+
 function MapTilerMap({
   userCoords,
   branches = [],
@@ -56,6 +70,7 @@ function MapTilerMap({
   const mapInstanceRef = useRef(null);
   const markersRef = useRef([]);
   const userMarkerRef = useRef(null);
+  const fallbackAppliedRef = useRef(false);
 
   const [sdkStatus, setSdkStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const [errorMessage, setErrorMessage] = useState(null);
@@ -63,6 +78,7 @@ function MapTilerMap({
 
   const apiKey = import.meta.env.MAPTILER_API_KEY || import.meta.env.VITE_MAPTILER_API_KEY || '';
   const isKeyConfigured = apiKey && apiKey.trim() !== '' && apiKey !== 'your-maptiler-api-key';
+  const [usingOsmFallback, setUsingOsmFallback] = useState(!isKeyConfigured);
 
   const FALLBACK_OSM_STYLE = {
     version: 8,
@@ -112,6 +128,9 @@ function MapTilerMap({
           }
         }
 
+        fallbackAppliedRef.current = !isKeyConfigured;
+        setUsingOsmFallback(!isKeyConfigured);
+
         const map = new maptilersdk.Map({
           container: mapContainerRef.current,
           style: isKeyConfigured ? maptilersdk.MapStyle.STREETS : FALLBACK_OSM_STYLE,
@@ -141,8 +160,10 @@ function MapTilerMap({
 
         map.on('error', (e) => {
           console.warn('[Map Warning/Notice]:', e);
-          // If MapTiler key returns 403 Forbidden or style fails, gracefully switch to OSM style
-          if (isSubscribed) {
+          // If MapTiler key returns 403 Forbidden or style fails, switch to OSM style ONCE (no loop)
+          if (isSubscribed && !fallbackAppliedRef.current) {
+            fallbackAppliedRef.current = true;
+            setUsingOsmFallback(true);
             try {
               map.setStyle(FALLBACK_OSM_STYLE);
               setSdkStatus('ready');
@@ -284,10 +305,13 @@ function MapTilerMap({
           const bankName = branch.bank_name || branch.bankName || branch.bankId || 'Bank';
           const branchName = branch.branch_name || branch.branchName || 'Branch';
           const branchType = branch.branch_type || branch.branchType || 'Branch';
-          const color = getBankColor(bankName);
+          const catMeta = getCategoryMarkerMeta(branchType);
+          const color = catMeta.accent || getBankColor(bankName);
           const singleEl = document.createElement('div');
           singleEl.className = 'cursor-pointer hover:scale-110 transition-transform';
-          singleEl.innerHTML = `<div style="background-color:${color};" class="px-2 py-1 rounded-lg text-white font-black text-[10px] shadow-md border-2 border-white flex items-center gap-1"><span>${branchType === 'ATM' ? '🏧' : '🏦'}</span><span class="max-w-[70px] truncate">${escapeHtml(bankName)}</span></div>`;
+          singleEl.setAttribute('role', 'button');
+          singleEl.setAttribute('aria-label', `${bankName} - ${branchName} (${catMeta.label})`);
+          singleEl.innerHTML = `<div style="background-color:${color};" class="px-2 py-1 rounded-lg text-white font-black text-[10px] shadow-md border-2 border-white flex items-center gap-1"><span>${catMeta.icon}</span><span class="max-w-[70px] truncate">${escapeHtml(bankName)}</span></div>`;
           const marker = new window.maptilersdk.Marker({ element: singleEl }).setLngLat([lng, lat]).addTo(map);
           singleEl.addEventListener('click', () => { if (onSelectBranch) onSelectBranch(branch); });
           markersRef.current.push({ id: branch.id || branch.branchId || `${lat}_${lng}`, marker, branch });
@@ -303,7 +327,8 @@ function MapTilerMap({
       const branchName = branch.branch_name || branch.branchName || 'Branch';
       const branchId = branch.id || branch.branchId || `${lat}_${lng}`;
       const branchType = branch.branch_type || branch.branchType || 'Branch';
-      const color = getBankColor(bankName);
+      const catMeta = getCategoryMarkerMeta(branchType);
+      const color = catMeta.accent || getBankColor(bankName);
       const directionsUrl = branch.directionsUrl || `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
       bounds.extend([lng, lat]);
@@ -314,10 +339,10 @@ function MapTilerMap({
       markerEl.className = `relative cursor-pointer transition-transform hover:scale-110 active:scale-95 ${isFocused ? 'scale-115 z-30' : ''}`;
       markerEl.id = `map-marker-${escapeHtml(branchId)}`;
       markerEl.setAttribute('role', 'button');
-      markerEl.setAttribute('aria-label', `${bankName} - ${branchName}`);
+      markerEl.setAttribute('aria-label', `${bankName} - ${branchName} (${catMeta.label})`);
       markerEl.innerHTML = `
         <div style="background-color: ${color};" class="px-2 py-1 rounded-lg text-white font-black text-[10px] shadow-md border-2 ${isFocused ? 'border-amber-300 ring-4 ring-[#006B50]/35' : 'border-white'} flex items-center gap-1">
-          <span>${branchType === 'ATM' ? '🏧' : '🏦'}</span>
+          <span>${catMeta.icon}</span>
           <span class="max-w-[80px] truncate">${escapeHtml(bankName)}</span>
         </div>
       `;
@@ -326,9 +351,10 @@ function MapTilerMap({
       const popupContent = `
         <div class="p-3 text-xs font-sans max-w-[240px] text-left">
           <div class="flex items-center gap-1.5 font-black text-slate-900 mb-1">
-            <span class="text-sm">${branchType === 'ATM' ? '🏧' : '🏦'}</span>
+            <span class="text-sm">${catMeta.icon}</span>
             <span>${escapeHtml(bankName)}</span>
           </div>
+          <p class="font-bold text-[#006B50] text-[10px] uppercase tracking-wide">${escapeHtml(catMeta.label)}</p>
           <p class="font-bold text-slate-800 text-[11px]">${escapeHtml(branchName)}</p>
           <p class="text-slate-600 text-[10px] mt-1 leading-snug">${escapeHtml(branch.address || '')}, ${escapeHtml(branch.city || '')} - ${escapeHtml(branch.pincode || '')}</p>
           <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
@@ -438,12 +464,17 @@ function MapTilerMap({
       {/* Map Canvas Container */}
       <div ref={mapContainerRef} className="w-full h-full min-h-[420px]" />
 
-      {/* Map Overlay Badge */}
-      <div className="absolute top-3 left-3 z-10 pointer-events-none">
+      {/* Map Overlay Badge + Subtle OSM Fallback Indicator */}
+      <div className="absolute top-3 left-3 z-10 pointer-events-none flex flex-col items-start gap-1.5">
         <span className="px-3 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-[10px] font-black text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Interactive Map • {branches.length} Branches within {radiusKm} km</span>
+          <span>Interactive Map • {branches.length} Locations within {radiusKm} km</span>
         </span>
+        {usingOsmFallback && (
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-50/95 dark:bg-slate-900/90 text-[10px] font-bold text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700/60 shadow-xs">
+            OpenStreetMap fallback active
+          </span>
+        )}
       </div>
 
       {/* Current Location Control Button */}

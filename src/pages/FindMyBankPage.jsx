@@ -110,7 +110,7 @@ export default function FindMyBankPage() {
     }
     return 'All Banks';
   });
-  const [typeFilter, setTypeFilter] = useState('All'); // 'All' | 'Branch' | 'ATM'
+  const [typeFilter, setTypeFilter] = useState('All'); // 'All' | 'Branch' | 'ATM' | 'CRM' | 'CDM' | 'KIOSK' | 'CSC' | 'E_LOBBY' | 'OTHER'
   const [searchQuery, setSearchQuery] = useState('');
   const [searchMode, setSearchMode] = useState('city'); // 'city' | 'ifsc' | 'pin'
   const [selectedRegion, setSelectedRegion] = useState('All India');
@@ -221,9 +221,18 @@ export default function FindMyBankPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Async API state & cache
-  const [apiData, setApiData] = useState({ key: '', branches: null, source: 'sync' });
+  // Async API state & cache (supports server-side cursor pagination via pagination.nextCursor)
+  const [apiData, setApiData] = useState({
+    key: '',
+    branches: null,
+    source: 'sync',
+    nextCursor: null,
+    hasNext: false,
+    total: 0
+  });
   const [isApiLoading, setIsApiLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(null);
 
   const currentFilterKey = `${userCoords?.lat?.toFixed(3)}_${userCoords?.lng?.toFixed(3)}_${radiusKm}_${selectedBank}_${typeFilter}`;
 
@@ -233,6 +242,15 @@ export default function FindMyBankPage() {
 
     const controller = new AbortController();
     setIsApiLoading(true);
+    setLoadMoreError(null);
+    setApiData((prev) => (prev.key === currentFilterKey ? prev : {
+      key: '',
+      branches: null,
+      source: 'sync',
+      nextCursor: null,
+      hasNext: false,
+      total: 0
+    }));
 
     fetchNearbyBranchesAsync({
       userLat: userCoords.lat,
@@ -249,7 +267,10 @@ export default function FindMyBankPage() {
           setApiData({
             key: currentFilterKey,
             branches: res.data,
-            source: res.source || 'api'
+            source: res.source || 'api',
+            nextCursor: res.pagination?.nextCursor || null,
+            hasNext: Boolean(res.pagination?.hasNext),
+            total: Number(res.pagination?.total ?? res.data.length)
           });
         }
       })
@@ -307,6 +328,61 @@ export default function FindMyBankPage() {
     }
     return list;
   }, [nearbyBranches, selectedRegion, showSavedOnly, favouriteBranchIds, sortBy]);
+
+  const handleLoadMore = useCallback(async () => {
+    setLoadMoreError(null);
+    // 1. Reveal next 12 already-loaded records first (preserves 12/24 UX)
+    if (displayedBranches.length > visibleCount) {
+      setVisibleCount((prev) => prev + 12);
+      return;
+    }
+    // 2. Fetch next server page via pagination.nextCursor and append without duplicates
+    if (!apiData.nextCursor || isLoadingMore || !userCoords?.lat || !userCoords?.lng) {
+      return;
+    }
+    setIsLoadingMore(true);
+    try {
+      const res = await fetchNearbyBranchesAsync({
+        userLat: userCoords.lat,
+        userLng: userCoords.lng,
+        radiusKm,
+        bankFilter: selectedBank,
+        typeFilter,
+        limit: 50,
+        cursor: apiData.nextCursor
+      });
+      if (res && Array.isArray(res.data)) {
+        setApiData((prev) => {
+          if (prev.key !== currentFilterKey) return prev;
+          const existing = Array.isArray(prev.branches) ? prev.branches : [];
+          const seen = new Set(existing.map((b) => String(b.id || b.branchId)));
+          const appended = [...existing];
+          for (const item of res.data) {
+            const stableId = String(item.id || item.branchId);
+            if (!seen.has(stableId)) {
+              seen.add(stableId);
+              appended.push(item);
+            }
+          }
+          return {
+            ...prev,
+            branches: appended,
+            source: res.source || prev.source,
+            nextCursor: res.pagination?.nextCursor || null,
+            hasNext: Boolean(res.pagination?.hasNext),
+            total: Number(res.pagination?.total ?? appended.length)
+          };
+        });
+        setVisibleCount((prev) => prev + 12);
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setLoadMoreError(err.message || (isHindi ? 'अधिक शाखाएं लोड नहीं हो सकीं।' : 'Unable to load more locations.'));
+      }
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [displayedBranches.length, visibleCount, apiData.nextCursor, isLoadingMore, userCoords, radiusKm, selectedBank, typeFilter, currentFilterKey, isHindi]);
 
   useEffect(() => {
     setVisibleCount(12);
@@ -875,7 +951,7 @@ export default function FindMyBankPage() {
               mobileTab === 'list' ? 'bg-[#006B50] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
             }`}
           >
-            📋 {t('findBanks.branchesList', 'Branches')} ({nearbyBranches.length})
+            📋 {t('findBanks.branchesList', 'Branches')} ({displayedBranches.length})
           </button>
         </div>
 
@@ -932,25 +1008,31 @@ export default function FindMyBankPage() {
                 </div>
               </div>
 
-              {/* 2. Branch vs ATM Filter */}
+              {/* 2. Branch & Service-Point Category Filter (matches exact backend branch_type values) */}
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
                   {t('findBanks.branchType', 'Type')}:
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5">
                   {[
                     { id: 'All', label: isHindi ? 'सभी' : 'All' },
-                    { id: 'Branch', label: isHindi ? 'शाखाएं' : 'Branches' },
-                    { id: 'ATM', label: isHindi ? 'एटीएम' : 'ATMs' }
+                    { id: 'Branch', label: isHindi ? 'शाखाएं' : 'Branch' },
+                    { id: 'ATM', label: isHindi ? 'एटीएम' : 'ATM' },
+                    { id: 'CRM', label: 'CRM' },
+                    { id: 'CDM', label: 'CDM' },
+                    { id: 'KIOSK', label: isHindi ? 'कियोस्क' : 'Kiosk' },
+                    { id: 'CSC', label: 'CSC' },
+                    { id: 'E_LOBBY', label: isHindi ? 'ई-लॉबी' : 'E-Lobby' },
+                    { id: 'OTHER', label: isHindi ? 'अन्य' : 'Other' }
                   ].map((item) => (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => setTypeFilter(item.id)}
-                      className={`py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                      className={`py-2 px-1 text-[11px] font-bold rounded-xl border transition-all cursor-pointer truncate ${
                         typeFilter === item.id
                           ? 'bg-[#006B50] text-white border-[#006B50] shadow-sm'
-                          : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#159B72]'
+                          : 'bg-[#FAF9F4] dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-[#DCE9E1] dark:border-slate-700 hover:border-[#159B72] hover:text-[#006B50]'
                       }`}
                     >
                       {item.label}
@@ -1045,7 +1127,7 @@ export default function FindMyBankPage() {
 
             <MapTilerMap
               userCoords={userCoords}
-              branches={nearbyBranches}
+              branches={displayedBranches}
               focusedBranch={focusedBranch}
               onSelectBranch={(b) => {
                 recordRecentBranch(b.id || b.branchId);
@@ -1056,19 +1138,25 @@ export default function FindMyBankPage() {
               className="h-[460px] sm:h-[520px] w-full"
             />
 
-            {/* Bottom-Left Map Legend Pill */}
-            <div className="absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-md flex items-center gap-3 text-[11px] font-bold text-slate-700 dark:text-slate-200 pointer-events-none">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#A20D22]" />
+            {/* Bottom-Left Map Legend Pill (reflects active category filter) */}
+            <div className="absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/95 border border-[#DCE9E1] dark:border-slate-700 shadow-md flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 pointer-events-none max-w-[calc(100%-5rem)]">
+              <span className={`inline-flex items-center gap-1.5 ${typeFilter === 'All' || typeFilter === 'Branch' ? 'opacity-100' : 'opacity-45'}`}>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#006B50]" />
                 {isHindi ? 'शाखा' : 'Branch'}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#087A58]" />
-                {isHindi ? '24/7 एटीएम' : '24/7 ATM'}
+              <span className={`inline-flex items-center gap-1.5 ${typeFilter === 'All' || typeFilter === 'ATM' ? 'opacity-100' : 'opacity-45'}`}>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#159B72]" />
+                {isHindi ? 'एटीएम' : 'ATM'}
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span className={`inline-flex items-center gap-1.5 ${['All', 'CRM', 'CDM', 'KIOSK', 'CSC', 'E_LOBBY', 'OTHER'].includes(typeFilter) ? 'opacity-100' : 'opacity-45'}`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D6B66C]" />
-                {isHindi ? 'कैश डिपॉजिट' : 'Cash Deposit'}
+                {typeFilter === 'All'
+                  ? (isHindi ? 'CRM / CDM / सेवा केंद्र' : 'CRM / CDM / Kiosk')
+                  : typeFilter === 'E_LOBBY'
+                    ? (isHindi ? 'ई-लॉबी' : 'E-Lobby')
+                    : typeFilter === 'OTHER'
+                      ? (isHindi ? 'अन्य' : 'Other')
+                      : typeFilter}
               </span>
             </div>
           </div>
@@ -1199,16 +1287,26 @@ export default function FindMyBankPage() {
                   })}
                 </AnimatePresence>
               </div>
-              {displayedBranches.length > visibleCount && (
-                <div className="flex justify-center pt-2">
+              {(displayedBranches.length > visibleCount || Boolean(apiData.nextCursor && apiData.key === currentFilterKey)) && (
+                <div className="flex flex-col items-center gap-2 pt-2">
+                  {loadMoreError && (
+                    <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                      {loadMoreError}
+                    </p>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setVisibleCount((prev) => prev + 12)}
-                    className="px-6 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#006B50]/40 text-[#006B50] dark:text-[#159B72] text-xs font-extrabold hover:bg-[#FAF9F4] dark:hover:bg-slate-800 shadow-xs cursor-pointer transition-all"
+                    disabled={isLoadingMore || (displayedBranches.length <= visibleCount && !apiData.nextCursor)}
+                    onClick={handleLoadMore}
+                    className="px-6 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#006B50]/40 text-[#006B50] dark:text-[#159B72] text-xs font-extrabold hover:bg-[#FAF9F4] dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer transition-all"
                   >
-                    {isHindi
-                      ? `और दिखाएं (${displayedBranches.length - visibleCount} शेष)`
-                      : `Load More (${displayedBranches.length - visibleCount} remaining)`}
+                    {isLoadingMore
+                      ? (isHindi ? 'लोड हो रहा है...' : 'Loading more...')
+                      : displayedBranches.length > visibleCount
+                        ? (isHindi
+                            ? `और दिखाएं (${displayedBranches.length - visibleCount} शेष)`
+                            : `Load More (${displayedBranches.length - visibleCount} remaining)`)
+                        : (isHindi ? 'और शाखाएं लोड करें' : 'Load More Locations')}
                   </button>
                 </div>
               )}
@@ -1269,11 +1367,32 @@ function BranchCard({ branch, onViewOnMap, onOpenDetails, isFocused, isFavourite
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-[#FAF9F4] dark:bg-[#064E3B]/60 border border-[#DCE9E1] dark:border-[#064E3B]/60 text-[#006B50] dark:text-[#159B72] flex items-center justify-center text-xl font-bold shrink-0 shadow-xs">
-              {branch.branch_type === 'ATM' ? '🏧' : '🏦'}
+              {(() => {
+                const upper = String(branch.branch_type || 'Branch').trim().toUpperCase();
+                if (upper === 'ATM') return '🏧';
+                if (upper === 'CRM') return '♻️';
+                if (upper === 'CDM') return '💵';
+                if (upper === 'KIOSK') return '🖥️';
+                if (upper === 'CSC') return '🏛️';
+                if (upper === 'E_LOBBY') return '⚡';
+                if (upper === 'OTHER') return '📍';
+                return '🏦';
+              })()}
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-                {branch.branch_type === 'ATM' ? (isHindi ? 'एटीएम' : 'ATM') : (isHindi ? 'शाखा' : 'Branch')} • IFSC: {branch.ifsc || (isHindi ? 'उपलब्ध नहीं' : 'Not available')}
+                {(() => {
+                  const rawType = String(branch.branch_type || 'Branch').trim();
+                  const upper = rawType.toUpperCase();
+                  if (upper === 'ATM') return isHindi ? 'एटीएम' : 'ATM';
+                  if (upper === 'CRM') return 'CRM';
+                  if (upper === 'CDM') return 'CDM';
+                  if (upper === 'KIOSK') return isHindi ? 'कियोस्क' : 'Kiosk';
+                  if (upper === 'CSC') return 'CSC';
+                  if (upper === 'E_LOBBY') return isHindi ? 'ई-लॉबी' : 'E-Lobby';
+                  if (upper === 'OTHER') return isHindi ? 'अन्य' : 'Other';
+                  return isHindi ? 'शाखा' : 'Branch';
+                })()} • IFSC: {branch.ifsc || (isHindi ? 'उपलब्ध नहीं' : 'Not available')}
               </span>
               <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
                 {branch.bank_name}
